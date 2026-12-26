@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { spent, against, waiting, summary, parseDebit, asCsv, savings, leaks, compare } from '../public/js/money.js';
+import { spent, against, waiting, summary, parseDebit, asCsv, leaks, compare } from '../public/js/money.js';
 import { ibanOk, payload, methodFor, METHODS } from '../public/js/pay.js';
 import { ALL_COUNTRIES, currencyOf, LANGUAGES, usualLanguage, ownName, countryName } from '../public/js/world.js';
 import { SAMPLES } from '../public/js/samples.js';
@@ -24,8 +24,8 @@ test('limits warn at 80% and when crossed', () => {
 test('late refunds are noticed', () => assert.deepEqual(waiting(bills, now).map((b) => [b.bill.shop, b.late]), [['Weltküche Express', true]]));
 test('the chatbot gets finished sums, without tax counted as a fee', () => {
   const s = summary(bills, now);
-  assert.equal(s.INR.got_back, 134.9);
-  assert.equal(s.EUR.waiting_for, 7.89);
+  assert.equal(s.INR.refunds_received, 134.9);
+  assert.equal(s.EUR.refund_asked_for_not_arrived, 7.89);
   assert.equal(s.EUR.fees_total, 6.38);
   assert.ok(!('GST' in s.INR.fees));
 });
@@ -60,12 +60,6 @@ test('every country has a name, a real currency and a language', () => {
 test('spreadsheet export is safe to open', () => assert.match(asCsv([{ at: now, saved: 0, bill: { ...SAMPLES.berlin.bill, shop: '=HYPERLINK("x")' } }]), /"'=HYPERLINK\(""x""\)"/));
 
 const day = 864e5, tiffin = SAMPLES.mumbai.bill;
-test('savings keep refunds, avoided charges and the cheaper app apart', () => {
-  const all = [{ at: now, saved: 134.9, how: 'kept', bill: tiffin }, { at: now, saved: 20, bill: tiffin }, { at: now, saved: 0, better: 42, how: 'kept', bill: SAMPLES.mumbai2.bill }, { at: now, saved: 0, bill: tiffin }];
-  assert.deepEqual(savings(all), { INR: { back: 20, kept: 134.9, better: 42, total: 196.9 } });
-  assert.equal(summary(all, now).INR.saved_in_total, 196.9);
-  assert.equal(summary(all, now).INR.got_back, 20);
-});
 test('repeat charges are added up, and a yearly figure needs a real pattern', () => {
   const once = leaks([{ at: now, bill: tiffin }]);
   assert.equal(once[0].name, 'Saver membership');

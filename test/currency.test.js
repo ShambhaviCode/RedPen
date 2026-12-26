@@ -56,3 +56,13 @@ test('payment codes only where they work', () => {
   assert.equal(methodFor('KES'), null);
   assert.equal(payload('paypal', { to: 'asha', amount: 1500, currency: 'JPY' }), 'https://paypal.me/asha/1500JPY');
 });
+test('an exchange rate comes with the day it is from', async () => {
+  const { fakeSarvam } = await import('./fake-sarvam.js'), server = fakeSarvam(), before = process.env.RATES_URL;
+  await new Promise((r) => server.listen(0, r));
+  process.env.RATES_URL = `http://localhost:${server.address().port}/rates`;
+  const { GET } = await import('../routes/rate.js');
+  assert.deepEqual(await (await GET(new Request('http://app/api/rate?from=USD&to=INR'))).json(), { rate: 85, day: '2026-12-26' });
+  assert.equal((await GET(new Request('http://app/api/rate?from=usd&to=INR'))).status, 400);
+  if (before) process.env.RATES_URL = before; else delete process.env.RATES_URL;
+  server.close();
+});
