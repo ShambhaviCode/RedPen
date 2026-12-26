@@ -173,12 +173,12 @@ export const SAMPLES = {
       shop: 'Marigold Cabs', date: '21 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'travel',
       items: [{ name: 'Airport ride, 38 km', qty: 1, rate: 842, mrp: null, amount: 842 }],
       charges: [
-        { name: 'Airport toll', percent: null, amount: 115 },
+        { name: 'Airport toll', percent: null, amount: 120 },
         { name: 'Convenience fee', percent: null, amount: 20 },
         { name: 'Advance tip', percent: null, amount: 50 },
         { name: 'GST', percent: 5, amount: 42.1 },
       ],
-      subtotal: 842, total: 1069.1,
+      subtotal: 842, total: 1074.1,
     },
     verdict: {
       en: 'A tip, before the driver has even turned the key? I clap after the show, not at the ticket window. And a convenience fee. Convenient for whom?',
