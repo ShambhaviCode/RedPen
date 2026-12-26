@@ -32,7 +32,7 @@ function collect(root) {
   if (root.nodeType === 3) return void (root.parentElement && !root.parentElement.closest(SKIP) && seen(root));
   if (root.nodeType !== 1 || root.closest(SKIP)) return;
   const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
-  for (let n = walk.currentNode; n; n = walk.nextNode()) if (n.nodeType === 3 || (n.placeholder && n.tagName === 'INPUT')) seen(n);
+  for (let n = walk.currentNode; n; n = walk.nextNode()) if (n.nodeType === 3 || (n.placeholder && /INPUT|TEXTAREA/.test(n.tagName))) seen(n);
 }
 const show = (text) => { const { key, parts } = split(text), line = lang === 'en' ? null : words[key]; return line ? text.match(/^\s*/)[0] + fill(line, parts) + text.match(/\s*$/)[0] : text; };
 

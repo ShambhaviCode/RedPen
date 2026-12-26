@@ -171,7 +171,7 @@ function begin(list) {
       tell([item.why]);
       stageNote.cut(await mine({ answers: answers.map((a) => a.points), value: undefined }));
     }
-    show('note', h('div', { class: 'where-at' }, h('span', {}, `${n + 1} of ${list.length}`), h('span', {}, TOPICS[item.t]), readButton(lines)), h('h2', { class: 'ask' }, item.ask), h('div', { class: 'choices', role: 'group', 'aria-label': 'Choose one' }, ...rows), why);
+    show('note', h('div', { class: 'where-at' }, h('span', {}, `Question ${n + 1} of ${list.length}`), h('span', {}, TOPICS[item.t]), readButton(lines)), h('h2', { class: 'ask' }, item.ask), h('div', { class: 'choices', role: 'group', 'aria-label': 'Choose one' }, ...rows), why);
     if (!n) stageNote.draw(await mine({ answers: [], value: undefined }));
     tell(lines());
   };

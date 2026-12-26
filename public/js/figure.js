@@ -23,6 +23,9 @@ const NUMERIC = ['amount', 'rate', 'months', 'off', 'extra', 'price_a', 'size_a'
 /** Numbers down to ones that make sense. Anything else is treated as missing. */
 export function cleanFigure(raw) {
   if (!KINDS.includes(raw?.kind)) return null;
+  // A percentage sometimes lands in the field next to its own.
+  if (raw.kind === 'discount') { const [off, extra] = [raw.off, raw.extra, raw.rate].filter((n) => n > 0); raw = { ...raw, off, extra, rate: null }; }
+  else if (/_percent$/.test(raw.kind) && !(raw.rate > 0) && raw.off > 0) raw = { ...raw, rate: raw.off, off: null };
   const f = { kind: raw.kind, every: Object.hasOwn(TIMES, raw.every) ? raw.every : 'month', unit: /^[a-z]{1,8}$/i.test(raw.unit || '') ? raw.unit.toLowerCase() : '', line: typeof raw.line === 'string' ? raw.line.trim().slice(0, 120) : '' };
   for (const k of NUMERIC) { const n = typeof raw[k] === 'number' ? raw[k] : readNumber(raw[k]); f[k] = Number.isFinite(n) && n >= 0 && n < LIMIT ? n : null; }
   for (const k of NUMERIC) if (k !== 'rate' && f[k] === 0) f[k] = null; // a loan of nothing is a missing number

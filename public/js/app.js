@@ -35,7 +35,7 @@ import { convert, rateDay } from './rates.js';
 import { setupTalk, openTalk, askPen, talkLanguageChanged } from './talk.js';
 import { crew, newSlip } from './crew.js';
 import { scan } from './scan.js';
-import { setupGuide, tell, greetAgain, voiceOn, switchVoice, wantsVoice } from './guide.js';
+import { setupGuide, tell, quiet, greetAgain, voiceOn, switchVoice, wantsVoice } from './guide.js';
 import * as spike from './spike.js';
 
 const dir = (l) => (isRtl(l) ? 'rtl' : 'ltr');
@@ -74,6 +74,7 @@ function leaveBill() {
   if (document.body.dataset.view === 'home') return;
   job++;
   stop();
+  quiet(); // what the pen said was about the bill
   hush();
   view('home');
   refresh();

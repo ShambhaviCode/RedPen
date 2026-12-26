@@ -20,7 +20,7 @@ function leave(after) {
   clearTimeout(leaving);
   leaving = setTimeout(() => { if (mine === turn) box.hidden = true; }, after);
 }
-function quiet() {
+export function quiet() {
   turn++;
   waiting = null;
   if (box.classList.contains('talking')) hush();
