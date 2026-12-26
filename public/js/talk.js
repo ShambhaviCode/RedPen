@@ -7,7 +7,7 @@ import { micProblem } from './voice.js';
 import { hearFrom } from './mic.js';
 import { digits, roundTo } from './currency.js';
 import { summary, leaks, goal } from './money.js';
-import { INDIAN, countryName, isRtl } from './world.js';
+import { INDIAN, countryName, currencyOf, isRtl } from './world.js';
 import { t } from './i18n.js';
 import { confetti } from './card.js';
 import { SAMPLES } from './samples.js';
@@ -45,11 +45,11 @@ function scripted(said) {
     return { reply: `You’re right, I can see it. I’m sending ${sum} back to your original payment method.`, refund: true, tip: 'Clear amount, clear reason, calm tone. That works on real calls too.' };
   }
   const s = summary(spike.all()), all = Object.entries(s);
-  if (!all.length) return { reply: 'You haven’t kept any bills yet, so I have nothing to gossip about. Check a bill first, then ask me again.' };
+  if (!all.length) return { reply: 'You haven’t checked any bills yet. Check one first, then ask me again.' };
   const say = (f) => all.map(([c, x]) => f(x, c)).filter(Boolean).join(' ');
   if (/more|cheaper|cut|less|tip/i.test(said)) { const l = leaks(spike.all())[0]; return { reply: l ? `Start with ${l.name}. It has cost you ${money(l.sum, l.currency)} so far. ${l.tip}` : 'I can’t see a charge worth cutting yet. Check a few more bills and ask me again.' }; }
-  if (/sav/i.test(said)) return { reply: say((x, c) => `You saved ${money(x.saved_in_total, c)}.`) };
-  if (/back|refund/i.test(said)) return { reply: say((x, c) => `You got ${money(x.got_back, c)} back${x.waiting_for ? `, and you’re waiting for ${money(x.waiting_for, c)}` : ''}.`) };
+  if (/sav/i.test(said)) return { reply: say((x, c) => `${money(x.refunds_received, c)} was refunded and ${money(x.marked_as_avoided_not_confirmed, c)} is marked as avoided.`) };
+  if (/back|refund/i.test(said)) return { reply: say((x, c) => `You got ${money(x.refunds_received, c)} back${x.refund_asked_for_not_arrived ? `, and you’re waiting for ${money(x.refund_asked_for_not_arrived, c)}` : ''}.`) };
   if (/fee|charge|deliver/i.test(said)) return { reply: say((x, c) => { const top = Object.entries(x.fees).sort((a, b) => b[1] - a[1])[0]; return top && `Extras cost you ${money(x.fees_total, c)}. The biggest was ${top[0]}, ${money(top[1], c)}.`; }) || 'No extra fees so far.' };
   if (/spen|month|limit|total|paid/i.test(said)) return { reply: say((x, c) => `You’ve paid ${money(x.paid_this_month, c)} this month across ${x.bills} ${x.bills === 1 ? 'bill' : 'bills'}.`) };
   return { reply: 'In the demo I can talk about your spending, your refunds and your fees. Ask me about one of those.' };
@@ -64,6 +64,7 @@ function bubble(turn) {
     el.append(play);
     turn.play = play;
   }
+  if (turn.rows?.length) el.append(h('dl', { class: 'worked-rows' }, ...turn.rows.map(([k, v]) => h('div', {}, h('dt', {}, k), h('dd', {}, v)))));
   if (turn.tip) el.append(h('p', { class: 'tip' }, turn.tip));
   return el;
 }
@@ -89,7 +90,7 @@ async function send(text, spoken = false) {
   $('chatLog').scrollTo({ top: 1e6 });
   let d;
   try {
-    d = env.live ? await api('chat', { mode, level, language: env.lang, notes: notes(), turns: turns.map(({ who, text: w }) => ({ who, text: w })) }) : scripted(text);
+    d = env.live ? await api('chat', { mode, level, language: env.lang, notes: notes(), currency: currencyOf(env.country), turns: turns.map(({ who, text: w }) => ({ who, text: w })) }) : scripted(text);
     if (!env.live && !still.matches) await new Promise((r) => setTimeout(r, 500));
   } catch (err) { if (mine === session) toast(err.message, true); }
   dots.remove();
@@ -97,7 +98,7 @@ async function send(text, spoken = false) {
   if (!d || mine !== session) return;
   // Switching language happens first, so the answer is spoken in the new one. The chat stays as it is.
   if (d.action === 'language') { steady = true; hooks.act('language', d.value); steady = false; $('chatChips').hidden = true; }
-  const turn = { who: 'them', text: d.reply, script: d.script, tip: d.tip, lang: d.action === 'language' ? env.lang : d.lang || 'en' }, el = add(turn);
+  const turn = { who: 'them', text: d.reply, script: d.script, tip: d.tip, rows: d.rows, lang: d.action === 'language' ? env.lang : d.lang || 'en' }, el = add(turn);
   if (spoken || hooks.voiceOn()) turn.play.click();
   if (d.action && d.action !== 'language') follow(d, mine);
   if (d.refund && !won) {
@@ -195,14 +196,14 @@ async function begin() {
   $('chatLevels').hidden = !practice;
   $('chatLevels').replaceChildren(h('span', {}, 'The agent is'), ...Object.entries(LEVELS).map(([k, n]) => h('button', { type: 'button', 'aria-pressed': String(k === level), onclick: () => { level = k; begin(); } }, n)));
   const d = practice ? dispute() : null;
-  $('chatWhat').textContent = practice ? `Practice only, nobody real is listening. You’re asking for ${money(amount(d), d.bill.currency)} back.` : env.live ? 'Ask about your money, or tell me what to do. I can switch language, open a sample or show your savings.' : 'Ask about your spending, fees, refunds or the bill you have open.';
+  $('chatWhat').textContent = practice ? `Practice only, nobody real is listening. You’re asking for ${money(amount(d), d.bill.currency)} back.` : env.live ? 'Ask about your money. Sums are worked out in code, not guessed. I can also switch language, open a sample or show your activity.' : 'Ask about your spending, fees, refunds or the bill you have open.';
   const other = env.lang === 'hi' ? 'Switch to English' : 'Switch to Hindi';
   const chips = practice
     ? d.flags.filter((f) => f.amount > 0 && !f.fine).slice(0, 3).map((f) => f.ask)
-    : env.live ? ['How can I save more?', 'What is a platform fee?', 'Show me a sample bill', other] : ['How much did I get back?', 'How can I save more?', 'What do fees cost me?'];
+    : env.live ? ['What is the EMI on 5 lakh at 10% for 3 years?', 'What is a platform fee?', 'How can I save more?', other] : ['How much did I get back?', 'How can I save more?', 'What do fees cost me?'];
   $('chatChips').hidden = false;
   $('chatChips').replaceChildren(...await Promise.all(chips.map(async (c) => { const words = await t(c); return h('button', { type: 'button', 'data-raw': true, onclick: () => send(words) }, words); })));
-  const hello = await t(practice ? 'Hello, you’ve reached support. This is Asha. How can I help?' : 'Go on, ask me anything about your bills. I’ve seen things.');
+  const hello = await t(practice ? 'Hello, you’ve reached support. This is Asha. How can I help?' : 'Ask me about a bill, a charge or a money decision.');
   if (mine === session) add({ who: 'them', text: hello, lang: env.live ? env.lang : 'en' });
 }
 
@@ -220,11 +221,10 @@ export function setupTalk(given) {
   $('chatMic').innerHTML = MIC;
   $('chatMic').onclick = mic;
   $('askPen').onclick = () => openTalk('pen');
-  $('askMic').innerHTML = MIC;
-  $('askMic').onclick = () => { openTalk('pen'); mic(); };
-  $('askBar').onsubmit = async (e) => { e.preventDefault(); const f = $('askText'), said = f.value; f.value = ''; await openTalk('pen'); send(said); };
   $('talk').addEventListener('close', () => { session++; endCall(); hooks.hush(); });
 }
+/** A question from the box on the front page. */
+export async function askPen(text, spoken = false) { await openTalk('pen'); send(text, spoken); }
 export async function openTalk(which) {
   hooks.hush();
   mode = which;

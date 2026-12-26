@@ -87,19 +87,23 @@ async function greet(aloud) {
 
 function paint() {
   const b = $('voice');
-  b.innerHTML = `${HORN}${on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg><span>${on ? 'Voice: on' : 'Voice: off'}</span>`;
+  b.innerHTML = `${HORN}${on ? '<path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>' : '<path d="M17 9.5l5 5M22 9.5l-5 5"/>'}</svg>`;
+  b.setAttribute('aria-label', on ? 'Turn the pen’s voice off' : 'Turn the pen’s voice on');
   b.setAttribute('aria-pressed', String(on));
 }
+
+export function switchVoice() {
+  on = !on;
+  store.set('redpen.voice', on ? 'on' : 'off');
+  paint();
+  if (on) greet(true); else { quiet(); hush(); }
+}
+export const wantsVoice = () => on;
 
 export function setupGuide() {
   document.body.append(box);
   paint();
-  $('voice').onclick = () => {
-    on = !on;
-    store.set('redpen.voice', on ? 'on' : 'off');
-    paint();
-    if (on) greet(true); else { quiet(); hush(); }
-  };
+  $('voice').onclick = switchVoice;
   hear.onclick = () => waiting?.();
   document.addEventListener('redpen:listen', quiet);
   // The line steps aside as soon as you scroll or press something else, so it never sits on top of a price.
@@ -116,6 +120,5 @@ export function setupGuide() {
   };
   addEventListener('pointerdown', first, true);
   addEventListener('keydown', first, true);
-  setTimeout(() => { if (!touched) greet(false); }, 1400);
 }
 export const greetAgain = () => { if (document.body.dataset.view === 'home') greet(touched); };

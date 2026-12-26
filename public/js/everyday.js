@@ -4,8 +4,6 @@ import { $, h, money } from './kit.js';
 import { check, toAsk, taxOnTop } from './check.js';
 import { SAMPLES } from './samples.js';
 import { paper, tool } from './papers.js';
-import { exampleSubs } from './subs.js';
-import { subTotals } from './subsmaths.js';
 
 const ROWS = [
   ['flight', 'Flight tickets', 'Delhi to Goa', 'Seats charged twice, and insurance nobody chose'],
@@ -25,13 +23,12 @@ const card = (art, props, name, place, trap, worth) => h('li', {}, h('button', {
 
 /** add starts the visitor's own bill. */
 export function everyday(open, add) {
-  const cut = subTotals(exampleSubs()).INR, tools = $('toolList'), bills = $('everyday');
+  const tools = $('toolList'), bills = $('everyday'), habit = $('waitCard');
   tools.replaceChildren(
     card(tool('payday'), { id: 'openPayday' }, 'Payday plan', '', 'Savings go first, then the costly debt, then a buffer.'),
-    card(tool('wait'), { id: 'openWait' }, 'Wait a day', '', 'A 24-hour pause before you buy something unplanned.'),
-    card(tool('limit'), { id: 'openLimit' }, 'Monthly limit', '', 'One amount for the month, and a warning at 80%.'),
-    card(tool('subs'), { id: 'openSubs' }, 'Subscriptions', '', `Cut two forgotten apps and keep ${money(cut.cutYear, 'INR')} a year.`),
+    card(tool('subs'), { id: 'openSubs' }, 'Subscriptions', '', 'What each app costs in a year, when it renews and how to cancel it.'),
   );
+  habit.replaceChildren(card(tool('wait'), { id: 'openWait' }, 'Wait a day', '', 'Put something you didn’t plan to buy on hold. Pick a day to decide.'));
   bills.replaceChildren(
     ...ROWS.map(([id, name, city, trap]) => {
       const { bill } = SAMPLES[id], { flags } = check(bill), worth = toAsk(flags) + taxOnTop(flags);
@@ -41,5 +38,5 @@ export function everyday(open, add) {
   );
   // The dials and bars move when they come into view.
   const eye = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { root: $('shutter'), threshold: 0.45 });
-  [...tools.children, ...bills.children].forEach((li, i) => { li.style.setProperty('--turn', `${[-1.4, 2, 1.2, -1.8, -2.2, 1.6, -1, 2.4, 1.2, -1.8, 2, -1.3, 1.5, -2, 0][i]}deg`); eye.observe(li); });
+  [...tools.children, ...habit.children, ...bills.children].forEach((li, i) => { li.style.setProperty('--turn', `${[-1.4, 2, 1.2, -1.8, -2.2, 1.6, -1, 2.4, 1.2, -1.8, 2, -1.3, 1.5, -2, 0][i]}deg`); eye.observe(li); });
 }

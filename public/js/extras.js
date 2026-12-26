@@ -1,9 +1,9 @@
 // Limits, bank match and voice notes: the parts that sit around a checked bill.
-import { $, h, env, api, toast, money, store, alertUser, nudge, remindMe, saveFile } from './kit.js';
+import { $, h, env, api, toast, money, store, alertUser, nudge, remindMe, saveFile, locale } from './kit.js';
 import { limits, setLimit, spent, against, waiting, parseDebit, asCsv } from './money.js';
 import { currencyOf } from './world.js';
 import { CURRENCIES, currencyName, digits, roundTo, readNumber } from './currency.js';
-import { convert } from './rates.js';
+import { convert, rateDay } from './rates.js';
 import { record, micProblem, toWav } from './voice.js';
 import * as spike from './spike.js';
 
@@ -36,7 +36,7 @@ export function budgetBox(redraw) {
   const all = limits(), bills = real(), used = [...new Set([...Object.keys(all), ...bills.map((b) => b.bill.currency)])];
   const rows = used.map((c) => {
     const sum = spent(bills, c), state = against(all[c], sum);
-    return h('div', { class: `budget ${state?.level || ''}` }, h('div', {}, h('b', { 'data-raw': true }, money(sum, c)), h('span', {}, state ? `of ${money(all[c], c)} this month` : 'this month')),
+    return h('div', { class: `budget ${state?.level || ''}` }, h('div', {}, h('b', { 'data-raw': true }, money(sum, c)), h('span', {}, state ? `of ${money(all[c], c)} this month` : 'this month'), state ? h('small', {}, state.level === 'over' ? `${money(-state.left, c)} over. The next month starts fresh.` : `${money(state.left, c)} left.`) : null),
       state ? h('div', { class: 'ink-bar' }, h('i', { style: `--w:${Math.min(1, state.share)}` })) : null);
   });
   const mine = currencyOf(env.country), codes = CURRENCIES;
@@ -56,7 +56,7 @@ export function budgetBox(redraw) {
     redraw();
     watchLimit(pick.value);
   } }, field, pick, h('button', { class: 'plate small' }, 'Set'));
-  return h('section', { class: 'budgets' }, h('h3', {}, 'Monthly limit'), h('p', {}, 'One amount for the month, and a warning at 80%'), ...rows, form);
+  return h('section', { class: 'budgets', id: 'limitPart' }, h('h2', {}, 'Monthly limit'), h('p', {}, 'One amount for the month. You get a word at 80%, and it starts again on the 1st.'), ...rows, form);
 }
 
 // ---- Refunds on the way ---------------------------------------------------------------------
@@ -68,24 +68,25 @@ export const calendar = (b) => remindMe('refund-reminder.ics', { id: b.id, day: 
 export const exportBills = () => saveFile('red-pen-bills.csv', new Blob([`\ufeff${asCsv(spike.all())}`], { type: 'text/csv' }));
 
 // ---- Bank message ---------------------------------------------------------------------------
-export function bankBox(bill) {
+/** due is what should have been paid. onMatch runs when a message shows exactly that. */
+export function bankBox(bill, { due = bill.total ?? 0, onMatch = () => {} } = {}) {
   const out = h('p', { class: 'bank-out', 'aria-live': 'polite' });
   const field = h('textarea', { rows: 3, maxlength: 1000, 'aria-label': 'Bank or UPI message' });
   const form = h('form', { onsubmit: async (e) => {
     e.preventDefault();
-    const hit = parseDebit(field.value, bill.currency), home = bill.currency, diff = hit && roundTo(hit.amount - (bill.total ?? 0), digits(home));
+    const hit = parseDebit(field.value, bill.currency), home = bill.currency, diff = hit && roundTo(hit.amount - due, digits(home));
     out.className = 'bank-out';
     if (!hit) out.textContent = 'I couldn’t find an amount in that message.';
     else if (hit.credit) out.textContent = `That says ${money(hit.amount, hit.currency)} came in, not out.`;
     else if (hit.currency !== home) {
-      const fair = await convert(bill.total ?? 0, home, hit.currency);
-      if (!fair) { out.textContent = `The bank took ${money(hit.amount, hit.currency)} for ${money(bill.total ?? 0, home)}. I have no exchange rate for that today.`; return; }
+      const fair = await convert(due, home, hit.currency);
+      if (!fair) { out.textContent = `The bank took ${money(hit.amount, hit.currency)} for ${money(due, home)}. I have no exchange rate for that today.`; return; }
       const extra = roundTo(hit.amount - fair, digits(hit.currency)), share = (extra / fair) * 100;
       out.classList.add(share > 1 ? 'bad' : 'good');
-      out.replaceChildren(share > 1 ? `At today’s rate this is ${money(fair, hit.currency)}. The bank took ${money(hit.amount, hit.currency)}, so the exchange cost you about ${money(extra, hit.currency)}, or ${share.toFixed(1)}%. A card with no foreign fee would save you that.` : `That’s a fair exchange rate. ${money(bill.total ?? 0, home)} is about ${money(fair, hit.currency)} today.`, ratesFrom());
+      out.replaceChildren(share > 1 ? `At the market rate${rateDay(locale()) ? ` of ${rateDay(locale())}` : ''}, this is ${money(fair, hit.currency)}. The bank took ${money(hit.amount, hit.currency)}, so the exchange cost you about ${money(extra, hit.currency)}, or ${share.toFixed(1)}%. A card with no foreign fee would save you that.` : `That’s a fair exchange rate. ${money(due, home)} is about ${money(fair, hit.currency)} today.`, ratesFrom());
     }
-    else if (Math.abs(diff) < 0.01) { out.classList.add('good'); out.textContent = `It matches. The bank took exactly ${money(hit.amount, bill.currency)}.`; }
-    else { out.classList.add('bad'); out.textContent = diff > 0 ? `The bank took ${money(hit.amount, bill.currency)}. That’s ${money(diff, bill.currency)} more than the bill.` : `The bank took ${money(hit.amount, bill.currency)}. That’s ${money(-diff, bill.currency)} less than the bill.`; }
+    else if (Math.abs(diff) < 0.01) { out.classList.add('good'); out.textContent = `It matches. The bank took exactly ${money(hit.amount, bill.currency)}.`; onMatch(hit); }
+    else { out.classList.add('bad'); out.textContent = diff > 0 ? `The bank took ${money(hit.amount, bill.currency)}. That’s ${money(diff, bill.currency)} more than it should be.` : `The bank took ${money(hit.amount, bill.currency)}. That’s ${money(-diff, bill.currency)} less than expected.`; }
   } }, h('p', { class: 'fine' }, 'Paste the SMS or app message about this payment. It stays on your device.'), field, h('button', { class: 'plate white' }, 'Compare'), out);
   return h('details', { class: 'bank' }, h('summary', {}, 'Check what the bank took'), form);
 }

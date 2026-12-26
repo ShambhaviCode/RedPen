@@ -3,6 +3,8 @@
 import { digits, roundTo, slackFor } from './currency.js';
 
 const DARK = { rule: 'India’s dark pattern rules, 2023', url: 'https://www.barandbench.com/law-firms/view-point/from-nudge-to-notice-what-indias-dark-pattern-orders-mean-for-digital-business' };
+// Every source below was opened and read again on this day.
+const READ = '26 December 2026';
 const RULES = {
   IN: {
     addon: { title: 'An extra you may not have picked', why: 'Apps in India can’t slip in a membership, donation or insurance. You have to choose it yourself.', ...DARK },
@@ -16,7 +18,7 @@ const RULES = {
   GB: {
     addon: { title: 'An extra you may not have picked', why: 'UK sellers need your clear yes for paid extras. A box ticked for you doesn’t count.', rule: 'UK government guidance, 2025', url: 'https://www.gov.uk/government/publications/getting-consent-for-additional-charges-when-selling-online/getting-consent-for-additional-charges-when-selling-online' },
     platform: { title: 'A fee added at checkout', why: 'In the UK, a fee you can’t avoid has to be in the first price you’re shown.', rule: 'CMA price transparency guidance', url: 'https://assets.publishing.service.gov.uk/media/691b10065a253e2c40d705d9/Price_transparency_-_CMA209_.pdf' },
-    service: { title: 'Service charge, usually optional', why: 'If it’s called optional or discretionary, you can ask for it to come off. If it’s compulsory, they had to make that clear before you ordered.', rule: 'UK consumer advice', url: 'https://www.resolver.co.uk/consumer-rights/dining-nando-s-service-charge-compulsory-complaints' },
+    service: { title: 'Service charge, usually optional', why: 'If it’s called optional or discretionary, you can ask for it to come off. If it’s compulsory, they had to make that clear before you ordered.', rule: 'Sprintlaw UK, guide to service charges', url: 'https://www.sprintlaw.co.uk/articles/is-service-charge-mandatory-for-businesses-in-the-uk-understanding-your-legal-obligations' },
   },
   US: {
     platform: { only: ['tickets', 'lodging'], title: 'A fee that belongs in the first price', why: 'For live event tickets and hotel stays in the US, fees you can’t avoid must be in the total price from the start.', rule: 'FTC rule on unfair or deceptive fees, 2025', url: 'https://www.ftc.gov/business-guidance/resources/rule-unfair-or-deceptive-fees-frequently-asked-questions' },
@@ -25,16 +27,18 @@ const RULES = {
     addon: { title: 'An extra you may not have picked', why: 'In the EU, a paid extra needs your clear yes. If the box was ticked for you, you can get that money back.', rule: 'Your Europe, EU consumer rights', url: 'https://europa.eu/youreurope/citizens/consumers/shopping/pricing-payments/index_uk.htm' },
   },
   MX: {
-    service: { title: 'Tip added without asking', why: 'In Mexico a tip is voluntary, and it can’t be put on the bill without your say.', rule: 'Profeco, consumer law article 10', url: 'https://www.elimparcial.com/dinero/2026/01/02/no-mas-propinas-en-bares-restaurantes-y-cafes-este-2026-profeco-alerta-sobre-las-nuevas-reglas-que-prohiben-a-los-meseros-cobrar-extra-a-los-consumidores/' },
+    service: { title: 'Tip added without asking', why: 'In Mexico a tip is voluntary, and it can’t be put on the bill without your say.', rule: 'Profeco, consumer law article 10', url: 'https://www.gob.mx/cms/uploads/attachment/file/881242/11NOV23_EL_PERIODICO_DEL_CONSUMIDOR.pdf' },
   },
   BR: {
     service: { title: 'The 10% is optional', why: 'In Brazil the service fee is a tip. You decide whether to pay it.', rule: 'Idec consumer institute', url: 'https://idec.org.br/node/19969' },
     cover: { title: 'Couvert you may not have ordered', why: 'If nobody asked before serving it, you don’t have to pay for it.', rule: 'Idec consumer institute', url: 'https://idec.org.br/node/21884' },
   },
   FR: {
-    service: { title: 'Service charged on top', why: 'In France, menu prices already include service and tax.', rule: 'French consumer authority (DGCCRF)', url: 'https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/restaurants-droits-et-obligations-des-professionnels' },
+    service: { title: 'Service charged on top', why: 'In France, menu prices already include service and tax.', rule: 'Service-Public, the French government’s own guide', url: 'https://www.service-public.gouv.fr/particuliers/vosdroits/F34287' },
   },
 };
+/** All of them, for the test that every rule has a source. */
+export const sources = () => Object.values(RULES).flatMap((r) => Object.values(r)).map(({ rule, url }) => ({ rule, url }));
 /** The rules of one country in words, for the chat. */
 export const rulesIn = (country) => Object.values(RULES[country] || {}).map(({ title, why, rule }) => ({ about: title, what: why, rule }));
 
@@ -148,7 +152,7 @@ export function check(bill, money = (n) => n.toFixed(2)) {
         vas: `I don’t remember agreeing to ${c.name} (${money(c.amount)}). Please stop it and refund me.`,
         misc: `Please give me the details of the ${money(c.amount)} ${c.name.toLowerCase()} charge.`,
       }[kind] || `What is the ${money(c.amount)} ${c.name.toLowerCase()} for?`;
-      if (local) flags.push({ ref, kind, amount: c.amount, sure, ask, title: `${c.name}: ${local.title[0].toLowerCase()}${local.title.slice(1)}`, why: local.why, rule: local.rule, url: local.url });
+      if (local) flags.push({ ref, kind, amount: c.amount, sure, ask, title: `${c.name}: ${local.title[0].toLowerCase()}${local.title.slice(1)}`, why: local.why, rule: local.rule, url: local.url, checked: READ });
       else if (c.type === 'addon') flags.push({ ref, kind: 'addon', amount: c.amount, sure, ask, title: `${c.name}: did you choose this?`, why: 'Extras like this are often ticked for you. If you didn’t pick it, ask for it back.' });
       else if (c.type === 'platform') flags.push({ ref, kind: 'fee', amount: 0, sure, title: `${c.name}: was it in the first price?`, why: `${money(c.amount)} was added on top. Compare the total with the price you were first shown.` });
       else if (c.type === 'service') flags.push({ ref, kind: 'tip', amount: 0, sure, title: 'The tip is already in here', why: `${money(c.amount)} for service is on the bill. You don’t need to tip again unless you want to.` });
@@ -174,9 +178,32 @@ export function check(bill, money = (n) => n.toFixed(2)) {
     const wide = Math.abs(taxPaid - rate * (withTax - taxPaid)) < Math.abs(taxPaid - rate * base);
     const taxOn = (f) => (f.ref !== 'total' && (wide || !f.ref.startsWith('charge')) ? roundTo(f.amount * rate, 4) : 0);
     flags.forEach((f) => { f.tax = taxOn(f); f.d = d; });
-    return { flags, itemsTotal };
   }
+  flags.forEach((f) => explain(f, bill, typed, itemsTotal, round));
   return { flags, itemsTotal };
+}
+
+/** How firm a finding is: a sum that is wrong, a charge to question, or something that needs more information first. */
+export const GRADES = { sum: 'Wrong sum', question: 'Worth questioning', info: 'Good to know' };
+
+/** Adds what somebody needs to judge a finding: where it is, what was charged, what it should be if that can be known, and how sure this is. */
+function explain(f, bill, typed, itemsTotal, round) {
+  const [part, at] = f.ref.split(':'), i = Number(at), item = part === 'item' ? bill.items[i] : null, c = part === 'charge' ? typed[i] : null, exact = f.kind === 'maths' || f.kind === 'mrp';
+  f.grade = exact ? 'sum' : f.amount > 0 && f.kind !== 'misc' ? 'question' : 'info';
+  f.line = item ? i + 1 : c ? bill.items.length + (bill.subtotal !== null ? 1 : 0) + i + 1 : null;
+  f.name = item?.name || c?.name || (part === 'subtotal' ? 'Subtotal' : 'Total');
+  f.charged = f.kind === 'mrp' ? round(item.rate * (item.qty || 1)) : item ? item.amount : c ? c.amount : bill[part];
+  f.expected = exact ? round(f.charged - f.amount) : null; // for anything else only the customer knows
+  f.firm = exact || f.kind === 'twice' ? 'high' : c?.sure ? (c.sure >= 0.85 ? 'high' : 'medium') : c?.type === 'other' ? 'low' : 'medium';
+}
+/** What could not be checked on this bill, so nobody takes silence for a clean result. */
+export function unchecked(bill) {
+  const loose = bill.items.filter((i) => !(i.qty && i.rate)).length, notes = [];
+  if (loose) notes.push(loose === 1 ? 'One line shows no quantity or unit price, so I only added it up.' : `${loose} lines show no quantity or unit price, so I only added them up.`);
+  if (bill.charges.some((c) => (c.type || guessType(c.name, bill.online)) === 'tax' && !c.percent && c.amount > 0)) notes.push('A tax line shows no rate, so I couldn’t check it.');
+  if (bill.total === null) notes.push('No total is printed, so I couldn’t check the final sum.');
+  notes.push(bill.online ? 'I can’t see the price you were first shown or what you ordered. Compare those yourself.' : 'I can’t see the menu, the shelf price or what you ordered. Compare those yourself.');
+  return notes;
 }
 
 const open = (flags) => flags.filter((f) => !f.fine);
