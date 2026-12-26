@@ -51,7 +51,7 @@ Getting the money back is worse. You have to find the mistake, know what to say,
 
 ## What Red Pen does
 
-A family of four books flights to Goa. The bill says **₹44,830.80**. It should say **₹37,590.00**. Red Pen finds the ₹7,240.80, shows you why, and gets it off the bill.
+A family of four books Bengaluru to Goa. The bill says **₹37,848.30**. It should say **₹29,295.00**. Red Pen finds the ₹8,553.30, shows you why, and gets it off the bill.
 
 ![Bills drawn as the things they are: a boarding pass, a cab receipt, a hospital bill, a phone bill, a cart, till rolls and a hotel folio, each with one line circled](docs/bills.jpg)
 
@@ -124,7 +124,7 @@ The note is drawn in code from your answers ([`banknote.js`](public/js/banknote.
   <tr>
     <td align="center"><img src="docs/phone-home.jpg" width="250" alt="The front page on a phone" /><br/><sub><b>Home</b><br/>One box for everything</sub></td>
     <td align="center"><img src="docs/phone-sum.jpg" width="250" alt="An EMI worked out in the chat, with every step" /><br/><sub><b>Ask</b><br/>Sums worked out in code</sub></td>
-    <td align="center"><img src="docs/phone-finding.jpg" width="250" alt="A finding: charged 7,500, should be 5,000, difference 2,500 rupees" /><br/><sub><b>A finding</b><br/>Charged, should be, difference</sub></td>
+    <td align="center"><img src="docs/phone-finding.jpg" width="250" alt="A finding: charged 11,250, should be 7,500, difference 3,750 rupees" /><br/><sub><b>A finding</b><br/>Charged, should be, difference</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/phone-letter.jpg" width="250" alt="A formal complaint letter, ready to fill in" /><br/><sub><b>Complaint letter</b><br/>Only what the bill shows</sub></td>
@@ -170,7 +170,7 @@ The note is drawn in code from your answers ([`banknote.js`](public/js/banknote.
 
 1. Open **[red-pen-chi.vercel.app](https://red-pen-chi.vercel.app)** and ask **"What is the EMI on 5 lakh at 10% for 3 years?"**
 2. Tap **Open a made-up flight booking**. The pen circles four charges, and one is a sum that is provably wrong.
-3. Tick each one off, and watch the total drop by ₹7,240.80.
+3. Tick each one off, and watch the total drop by ₹8,553.30.
 4. Tap **Already paid** to get the message for support, a formal complaint, and **Practise first → Call Asha**.
 5. Open **My money**, then **Payday plan**, change the numbers, and watch the dates move.
 6. In the chat, type **"Switch to Tamil"**. The whole site changes language.
@@ -205,7 +205,7 @@ Every model call goes to Sarvam, and every product does real work.
 
 Below, Cowork checks the flight booking with the Red Pen tool.
 
-![Sarvam Cowork using the Red Pen tool on a flight booking. It lists four charges worth 7,240.80 rupees](docs/cowork.jpg)
+![Sarvam Cowork using the Red Pen tool on an earlier version of the flight booking, and listing four charges](docs/cowork.jpg)
 
 **Indian languages:** Hindi, Bangla, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Nepali, Konkani, Maithili, Sanskrit, Sindhi, Kashmiri, Dogri, Bodo, Manipuri and Santali. Bills can be read aloud, and Asha can be called, in the first ten.
 
@@ -275,9 +275,9 @@ npm test                  # 149 tests
 npm run live              # calls the Sarvam products for real
 ```
 
+## Documentation
 
-
-
+[Three-minute demo script](docs/demo.md) · [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
 
 <sub>The pen is modelled in [three.js](https://github.com/mrdoob/three.js). Red Pen also uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [PDF.js](https://github.com/mozilla/pdf.js) and [ExchangeRate-API](https://www.exchangerate-api.com). Sample bills and companies are made up.</sub>
 
