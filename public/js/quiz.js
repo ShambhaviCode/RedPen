@@ -94,14 +94,17 @@ export const remark = (total) => (total === FULL ? 'Nothing to correct.' : total
 
 export const today = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
+const up = (s) => s.charAt(0).toUpperCase() + s.slice(1), ended = (s) => (s && !/[.?!”]$/.test(s) ? `${up(s)}.` : up(s));
+const PARROT = /something unplanned|impulse buy|highest interest|dearest debt|small (?:and )?regular parts|money aside first|cost in total before|emergency fund|a number (?:you|I) already (?:know|have)|codes and PINs/i;
 /** Questions a model wrote: one for each topic, three different answers, and no numbers it could have made up. */
 export function cleanQuiz(raw) {
   const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max + 1) : ''), out = [];
   for (const r of Array.isArray(raw) ? raw : []) {
-    const item = { t: r?.topic, ask: str(r?.situation, 170), a: [r?.best, r?.fair, r?.poor].map((v) => str(v, 90).replace(/\.$/, '')), why: str(r?.why, 190) };
+    const item = { t: r?.topic, ask: ended(str(r?.situation, 170)), a: [r?.best, r?.fair, r?.poor].map((v) => up(str(v, 90).replace(/\.$/, ''))), why: ended(str(r?.why, 190)) };
     const all = [item.ask, ...item.a, item.why];
     if (!T.includes(item.t) || out.some((o) => o.t === item.t)) continue;
     if (all.some((s) => s.length < 4 || /\d|[₹$€£%<>{}[\]]|https?:/.test(s)) || new Set(item.a.map((s) => s.toLowerCase())).size < 3) continue;
+    if (PARROT.test(item.a.join(' '))) continue; // a rule about money is no answer to a situation
     if (item.ask.length > 170 || item.why.length > 190 || item.a.some((s) => s.length > 90)) continue;
     out.push(item);
   }
