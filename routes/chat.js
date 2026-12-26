@@ -25,6 +25,9 @@ You can run this site as well. Pick an action only when they ask for it, otherwi
 - "payday": open the payday plan, which says how much to save first, when a costly debt is gone and when an emergency buffer is full.
 - "wait": open the list of things they are waiting 24 hours before buying.
 - "calculator": open the calculator, for sums, tax, discounts and EMI.
+- "money_test": open the money test, a short quiz on how responsible they are with money.
+- "game": open "Catch the extra", a game about hidden charges.
+- "pledge": open the money pledge they can sign and mark every day they keep it.
 - "add_bill": let them add a photo or PDF of a bill.
 - "sample": open a made-up sample bill. value is mumbai for a food order, cab for a cab ride, hospital for a hospital bill, phone for a phone bill, dinner for a restaurant, shop for a supermarket, london for concert tickets, newyork for a hotel or berlin for world food.
 - "practice": start a practice refund call with a pretend support agent.
@@ -46,7 +49,7 @@ function action(data) {
   const name = text(data?.action, 20), value = text(data?.value, 20);
   if (name === 'language') return KNOWN.has(value) ? { action: name, value } : {};
   if (name === 'sample') return { action: name, value: SAMPLE.includes(value) ? value : 'mumbai' };
-  return ['savings', 'subscriptions', 'payday', 'wait', 'calculator', 'add_bill', 'practice', 'read_aloud'].includes(name) ? { action: name } : {};
+  return ['savings', 'subscriptions', 'payday', 'wait', 'calculator', 'money_test', 'game', 'pledge', 'add_bill', 'practice', 'read_aloud'].includes(name) ? { action: name } : {};
 }
 
 export const POST = route(async (request) => {
