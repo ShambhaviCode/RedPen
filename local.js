@@ -10,6 +10,8 @@ const envFile = fileURLToPath(new URL('./.env', import.meta.url));
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const routes = await import('./api/[route].js');
+// The same protection as on Vercel, from the same file, so a header that breaks something shows up here first.
+const guard = Object.fromEntries(JSON.parse(await readFile(new URL('./vercel.json', import.meta.url))).headers[0].headers.map(({ key, value }) => [key, value]));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.json': 'application/json' };
 
 async function api(req, res, handler) {
@@ -31,6 +33,7 @@ async function api(req, res, handler) {
 
 const server = createServer(async (req, res) => {
   try {
+    for (const [k, v] of Object.entries(guard)) res.setHeader(k, v);
     const { pathname } = new URL(req.url, 'http://local');
     if (pathname.startsWith('/api/')) {
       const handler = routes[req.method];
