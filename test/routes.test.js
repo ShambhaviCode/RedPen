@@ -159,6 +159,16 @@ test('a rate in a charge name is not printed twice', async () => {
   const names = (list) => cleanBill({ currency: 'INR', items: [], charges: list.map(([name, percent]) => ({ name, percent, amount: 1 })) }).charges.map((c) => c.name);
   assert.deepEqual(names([['GST 5%', 5], ['CGST (2.5%)', 2.5], ['VAT @ 20 %', 20], ['Tax 5%', null], ['10% service', 12], ['5%', 5]]), ['GST', 'CGST', 'VAT', 'Tax 5%', '10% service', '5%']);
 });
+test('money test questions for any job: one for each topic, and a plain one replaces a made-up amount', async () => {
+  const [status, { questions }] = await run('quiz', { who: 'Night nurse' });
+  assert.equal(status, 200);
+  assert.deepEqual(questions.map((q) => [q.t, Boolean(q.written)]), [['spend', true], ['save', false], ['borrow', true], ['safe', true]]); // the fake one about saving has a number in it
+  assert.ok(questions.every((q) => q.a.length === 3 && q.why));
+  assert.equal((await run('quiz', { who: 'zzz' }))[0], 422);
+  assert.equal((await run('quiz', { who: '7' }))[0], 400);
+  assert.equal((await run('quiz', { who: 'किसान' }))[0], 200); // vowel signs sit between its letters
+});
+
 test('a spoken payday becomes numbers, and silence is an honest no', async () => {
   assert.deepEqual((await run('payday', { text: 'I earn 85,000, rent and bills are 42,000, and I owe 40,000 at 42%' }))[1].numbers, { income: 85000, must: 42000, share: 0, saved: 0, owed: 40000, rate: 42, day: 0 });
   assert.equal(last('/v2/chat/completions').body.model, 'sarvam-105b');
