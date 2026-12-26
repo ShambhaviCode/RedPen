@@ -6,7 +6,7 @@ import { SAMPLES } from './samples.js';
 import { paper, tool } from './papers.js';
 
 const ROWS = [
-  ['flight', 'Flight tickets', 'Delhi to Goa', 'Seats charged twice, and insurance nobody chose'],
+  ['flight', 'Flight tickets', 'Bengaluru to Goa', 'Seats charged twice, and insurance nobody chose'],
   ['cab', 'Cab ride', 'Bengaluru', 'A tip added before the ride'],
   ['hospital', 'Hospital stay', 'Hyderabad', 'The same test twice, and “miscellaneous”'],
   ['phone', 'Phone bill', 'Pune', 'A caller tune nobody asked for'],

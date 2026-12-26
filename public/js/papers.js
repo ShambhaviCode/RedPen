@@ -32,7 +32,7 @@ export function paper(id) {
   const l = (i, odd = false) => h('div', { class: `l${odd ? ' hit' : ''}` }, h('span', {}, short(all[i])), h('span', {}, bare(all[i].amount)));
   const name = h('b', { class: 'shop' }, bill.shop);
   return {
-    flight: () => box('pp pp-pass', box('pass-top', name, small('Boarding pass')), box('pass-way', h('b', {}, 'DEL'), h('i', {}, '✈'), h('b', {}, 'GOI')), l(2), l(3, true), art('pass-cut', bars(3))),
+    flight: () => box('pp pp-pass', box('pass-top', name, small('Boarding pass')), box('pass-way', h('b', {}, 'Bengaluru'), h('i', {}, '✈'), h('b', {}, 'Goa')), l(2), l(3, true), art('pass-cut', bars(3))),
     cab: () => box('pp pp-cab', art('map', '<svg viewBox="0 0 240 92" preserveAspectRatio="xMidYMid slice"><path d="M-5 70 60 58 96 20 170 34 250 8M30 100 60 58M96 20 84-8M170 34 190 100M120 100 128 28" fill="none" stroke="#fff" stroke-width="7"/><path d="M34 63 60 58 96 20 170 34 205 22" fill="none" stroke="#10251f" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="34" cy="63" r="6" fill="#fff" stroke="#10251f" stroke-width="4"/><path d="M198 15h14v14h-14z" fill="#10251f"/></svg>'), name, l(0), l(3, true), l(1)),
     hospital: () => box('pp pp-ward', box('ward-top', art('cross', '<svg viewBox="0 0 30 30"><path d="M11 3h8v8h8v8h-8v8h-8v-8H3v-8h8z"/></svg>'), name), small('Discharge bill'), l(0), l(2), l(3, true), l(5)),
     phone: () => box('pp pp-tel', box('tel-top', name, h('span', {}, 'Bill')), box('tel-use', h('span', {}, '75 GB'), h('i', {})), l(0), l(2, true), l(1)),
