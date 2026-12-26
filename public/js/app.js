@@ -8,6 +8,7 @@ import { story } from './story.js';
 import { openSubs, renewalsSoon, subscriptions } from './subs.js';
 import { subTotals } from './subsmaths.js';
 import { everyday } from './everyday.js';
+import { setupPlay, openTest, openCatch, openPledge, reprint } from './play.js';
 import { say, hush } from './voice.js';
 import { hearFrom } from './mic.js';
 import { stopListening } from './listen.js';
@@ -838,6 +839,7 @@ $('home').onclick = () => {
   $('shutter').scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
   engraving.turn();
   greetAgain();
+  reprint();
 };
 // ---- Adding a bill: drop, choose, photograph, paste, type or say it -------------------------
 let eye = null;
@@ -902,7 +904,8 @@ $('photoClip').onclick = () => $('photoView').showModal();
 const openSample = (id) => start({ id: `sample-${id}`, sample: id, bill: structuredClone(SAMPLES[id].bill) });
 $('shootLast').onclick = () => $('shoot').click();
 story($('story'), { open: openSample, add: () => $('shoot').click() });
-for (const b of document.querySelectorAll('.quick button')) b.onclick = () => $(b.dataset.for).click();
+setupPlay({ add: () => $('shoot').click(), practice: () => openTalk('practice') });
+for (const b of document.querySelectorAll('.quick button')) b.onclick = () => (b.dataset.for === 'play' ? $('play').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) : $(b.dataset.for).click());
 $('openSubs').onclick = () => { openSubs(true); };
 const place = worldPicker((what) => {
   if (what === 'country') { if ($('spike').open) openSpike(); if (now?.ui && $('side').contains(now.ui.list)) totals(); return; }
@@ -923,6 +926,9 @@ const ACTIONS = {
   payday: () => openPayday(true),
   wait: () => openWait(),
   calculator: () => openCalc(),
+  money_test: () => openTest(),
+  game: () => openCatch(),
+  pledge: () => openPledge(),
   sample: (which) => openSample(SAMPLES[which] ? which : 'mumbai'),
   add_bill: () => openAdd(),
   read_aloud: () => (now?.flags && document.body.dataset.view === 'counter' ? readBillAloud() : toast('Open a bill first, then I can read it out.')),

@@ -102,6 +102,7 @@ async function send(text, spoken = false) {
   if (d.action && d.action !== 'language') follow(d, mine);
   if (d.refund && !won) {
     won = true;
+    document.dispatchEvent(new Event('redpen:won'));
     el.classList.add('won');
     const again = h('button', { class: 'plate small' }, 'Try a tougher agent');
     again.onclick = () => { level = level === 'easy' ? 'busy' : 'stubborn'; begin(); };
