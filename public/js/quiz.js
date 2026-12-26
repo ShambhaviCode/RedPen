@@ -101,16 +101,14 @@ const FRAMES = [
   q('borrow', 'You need a repair, and you’re short of money.', 'Compare what two ways to pay later cost in total', 'Take the first offer I get', 'Take the one that pays out fastest', 'What you pay back in total matters more than how fast the money comes.'),
   q('safe', 'Someone who sounds official calls and asks for the code on your phone.', 'Hang up and call them on a number I know', 'Ask them to call back later', 'Read it out, they sound official', 'Nobody honest needs a code from your phone. The hurry is the trick.'),
 ];
-/** raw: { spend, save, borrow, safe }, one situation each. One that is missing, too long, or has a number or a link in it is left out. */
+const FITS = { spend: /offer/i, save: /\b(?:pay|pays|paid|money|earn|sell|sold|tip|tips|bonus|income|pension|cash|wages?)\b/i, borrow: /\b(?:break|breaks|broken|tears?|stops?|payday|money|cash|repair|fix)\b/i, safe: /\bcode on your phone\b/i };
+/** raw: { spend, save, borrow, safe }, one situation each. Always gives four. One that is missing, off the topic, or has a number or a link in it is replaced by a plain one. */
 export function dress(raw) {
-  const out = [];
-  for (const f of FRAMES) {
-    let line = typeof raw?.[f.t] === 'string' ? raw[f.t].replace(/\s+/g, ' ').trim() : '';
-    if (line.length < 20 || line.length > 170 || /\d|[₹$€£%<>{}[\]]|https?:|\?/.test(line) || !/\byou/i.test(line)) continue;
-    line = line.charAt(0).toUpperCase() + line.slice(1);
-    out.push({ ...f, ask: /[.!”]$/.test(line) ? line : `${line}.` });
-  }
-  return out;
+  return FRAMES.map((f) => {
+    const line = typeof raw?.[f.t] === 'string' ? raw[f.t].replace(/\s+/g, ' ').trim().replace(/\b(.{8,40}?) \1\b/gi, '$1') : '';
+    if (line.length < 20 || line.length > 170 || /\d|[₹$€£%<>{}[\]]|https?:|\?/.test(line) || !/\byou/i.test(line) || !FITS[f.t].test(line)) return f;
+    return { ...f, written: true, ask: `${line.charAt(0).toUpperCase()}${line.slice(1)}${/[.!”]$/.test(line) ? '' : '.'}` };
+  });
 }
 
 // ---- Catch the extra ----
@@ -124,4 +122,3 @@ export const ROUNDS = [
   { id: 'grocery', wanted: 'Rice, tomatoes and two packs of tofu, delivered home.', bill: inr('Basket Lane', 'shopping', true, [['Rice, 5 kg', 1, 425, 425], ['Tomatoes, 1 kg', 1, 48, 48], ['Tofu', 2, 110, 330]], [['Delivery', null, 25], ['Monthly membership', null, 99], ['Handling fee', null, 11]]) },
   { id: 'phone', wanted: 'Your usual phone plan and one extra data pack.', bill: inr('Parrot Mobile', 'subscription', false, [['Monthly plan', 1, 299, 299], ['Data pack', 1, 48, 48], ['Data pack', 1, 48, 48]], [['Caller tune', null, 36], ['GST', 18, 77.58]]) },
 ];
-export const cleanQuiz = dress;
