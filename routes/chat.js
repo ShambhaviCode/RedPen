@@ -4,6 +4,8 @@ import { chat, expressive, AppError } from '../lib/sarvam.js';
 import { NAMES, KNOWN, code, writer, heardIn } from '../lib/languages.js';
 import { tidy, plain } from '../lib/script.js';
 import { onlyKnown } from '../lib/honest.js';
+import { reckon } from '../lib/reckon.js';
+import { CURRENCIES } from '../public/js/currency.js';
 import { parseJson } from '../lib/parse.js';
 
 const AGENTS = {
@@ -13,18 +15,21 @@ const AGENTS = {
 };
 
 const penRules = (lang, notes) => `You are Red Pen, a talking red pen that marks bills: sharp, warm, a little theatrical. You speak as a woman, so use feminine first-person forms where the language has them. Answer in everyday ${NAMES[lang]}. Your words are spoken aloud, so be brief: open with a sentence of at most ten words that answers the question, then at most one more short sentence that adds something useful. Never call them darling, dear or anything like it. Write amounts with their sign, such as ₹216. Never end with an offer of help or a reminder that you know bills.
-For anything about this person's own money, use only the notes below. Every sum in them is already worked out, so quote amounts exactly as they are labelled there. Never say an amount that isn't in the notes, never add, subtract or compare amounts yourself, and never say that some amounts make up another one. The labels in the notes are for you alone: never say a label, or the word notes, to them. Never invent a law, a refund or a saving. You give no investment, tax or legal advice.
+For anything about this person's own money, use only the notes below. Every sum in them is already worked out, so quote amounts exactly as they are labelled there. Never say an amount that isn't in the notes, never add, subtract or compare amounts yourself, keep money that was refunded apart from money that is only worth questioning or marked as avoided, and never say that some amounts make up another one. The labels in the notes are for you alone: never say a label, or the word notes, to them. Never invent a law, a refund or a saving. You give no investment, tax or legal advice.
 ${/"all_bills_by_currency":\{\}/.test(notes) || !/\d/.test(notes)
     ? 'They have kept no bills here yet, so you know nothing about what they spend, on what, or where. If they ask about their own spending, say you can’t see any bills yet and that one photo of a bill is enough to start. If they ask how to save more, give one practical tip, such as moving savings out on payday before spending, waiting a day before buying, comparing the final total in two apps, or cancelling one unused subscription.'
     : 'If they ask how to save more, name their biggest money leak, what it cost and its tip. If the notes don’t cover something, say what is missing and what to add.'}
-You may also explain in general how fees, tips, taxes, coupons, subscriptions and refunds usually work, and share everyday ways to spend less. rules holds consumer rules by country. When a question is about one of them, answer from it in the first sentence and name the rule in the second. Never quote any other law or rate. If a question has nothing to do with money, shopping, bills or this site, the whole reply is one kind sentence saying you stick to money. Otherwise never say that.
+You may also explain in general how fees, tips, taxes, coupons, subscriptions and refunds usually work, and share everyday ways to spend less. rules holds consumer rules by country. When a question is about one of them, answer from it in the first sentence and name the rule in the second. Never quote any other law or rate. Sums are done for you before you are asked, so if one still reaches you, say which number is missing. If a question has nothing to do with money, shopping, bills or this site, the whole reply is one kind sentence saying you stick to money. Otherwise never say that.
 You can run this site as well. Pick an action only when they ask for it, otherwise "none":
 - "language": switch the whole site to another language. value is its code, such as en, hi, ta, te, bn, es or fr. Odia is od. Write the reply in that language.
-- "savings": open the page with their savings, bills, goal and limits.
+- "savings": open Activity, the page with their checked bills, refunds and what is worth questioning.
+- "goal": open their savings goal.
+- "limit": open their monthly limit.
+- "compare": compare two carts, or two packs of the same thing.
+- "settings": open settings, for language, voice and what happens to their data.
 - "subscriptions": open their app subscriptions and monthly budget.
 - "payday": open the payday plan, which says how much to save first, when a costly debt is gone and when an emergency buffer is full.
 - "wait": open the list of things they are waiting 24 hours before buying.
-- "calculator": open the calculator, for sums, tax, discounts and EMI.
 - "money_test": open the money test, a short quiz on how responsible they are with money.
 - "game": open "Catch the extra", a game about hidden charges.
 - "pledge": open the money pledge they can sign and mark every day they keep it.
@@ -49,7 +54,7 @@ function action(data) {
   const name = text(data?.action, 20), value = text(data?.value, 20);
   if (name === 'language') return KNOWN.has(value) ? { action: name, value } : {};
   if (name === 'sample') return { action: name, value: SAMPLE.includes(value) ? value : 'mumbai' };
-  return ['savings', 'subscriptions', 'payday', 'wait', 'calculator', 'money_test', 'game', 'pledge', 'add_bill', 'practice', 'read_aloud'].includes(name) ? { action: name } : {};
+  return ['savings', 'goal', 'limit', 'compare', 'settings', 'subscriptions', 'payday', 'wait', 'money_test', 'game', 'pledge', 'add_bill', 'practice', 'read_aloud'].includes(name) ? { action: name } : {};
 }
 
 export const POST = route(async (request) => {
@@ -65,11 +70,14 @@ export const POST = route(async (request) => {
   const system = practice ? agentRules(lang, level, notes) : penRules(lang, notes);
   const feelings = expressive() && !practice ? ' You may start one sentence with <happy>, <confused> or <whisper>, and use at most one [LAUGH] or [SIGH], in English exactly as written.' : '';
   const known = `${notes} ${turns.map((t) => t.content).join(' ')}`;
+  // A sum is worked out in code while the pen thinks about its answer. When there is one, it is the answer.
+  const sum = practice ? null : reckon(turns, lang, CURRENCIES.includes(input.currency) ? input.currency : 'INR').catch(() => null);
   let data, script = '';
   // Now and then a reply is blank or has an amount nobody gave it. Asking again takes a quarter of a second.
   for (let tries = 0; tries < 3; tries++) {
     const json = practice || tries < 2, rules = json ? system : system.replace(/^Reply with JSON only.*$/m, 'Reply with the spoken words alone.');
-    const raw = await chat({ model: writer(lang), json, quick: true, temperature: practice ? 0.7 : 0.3 + tries * 0.2, maxTokens: 500, messages: [{ role: 'system', content: rules + feelings }, ...turns] });
+    const [raw, worked] = await Promise.all([chat({ model: writer(lang), json, quick: true, temperature: practice ? 0.7 : 0.3 + tries * 0.2, maxTokens: 500, messages: [{ role: 'system', content: rules + feelings }, ...turns] }).catch(async (err) => { if (await sum) return ''; throw err; }), sum]);
+    if (worked) return { reply: worked.reply, script: worked.reply, lang, rows: worked.rows, refund: false, tip: '' };
     data = parseJson(raw);
     const all = tidy(String(data?.reply || (/^\s*\{/.test(raw) ? '' : raw))).slice(0, 900);
     script = practice ? all : onlyKnown(all, known);
