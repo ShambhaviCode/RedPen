@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Red Pen: spend smarter, save more</title>
-<meta name="description" content="Spend smarter and save more. Plan your payday, check bills, set monthly limits and put renewals in your calendar.">
+<title>Red Pen: your money deserves a second look</title>
+<meta name="description" content="Check bills, understand charges and make smarter money decisions. Ask a question, add a photo or just say it.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://red-pen-chi.vercel.app/">
-<meta property="og:title" content="Red Pen: pay for what you chose">
+<meta property="og:title" content="Red Pen: your money deserves a second look">
 <meta property="og:description" content="Take a photo of any bill. Red Pen shows the charges you never agreed to and helps you get your money back, in your language.">
 <meta property="og:image" content="https://red-pen-chi.vercel.app/share.jpg">
 <meta property="og:image:width" content="1200">
@@ -46,7 +46,6 @@
 <link rel="modulepreload" href="js/reader.js">
 <link rel="modulepreload" href="js/talk.js">
 <link rel="modulepreload" href="js/call.js">
-<link rel="modulepreload" href="js/calc.js">
 <link rel="modulepreload" href="js/sums.js">
 <link rel="modulepreload" href="js/payday.js">
 <link rel="modulepreload" href="js/paydaymaths.js">
@@ -63,42 +62,78 @@
 <link rel="modulepreload" href="js/quiz.js">
 <link rel="modulepreload" href="js/medals.js">
 <link rel="modulepreload" href="js/banknote.js">
+<link rel="modulepreload" href="js/ledger.js">
+<link rel="modulepreload" href="js/figure.js">
+<link rel="modulepreload" href="js/intent.js">
+<link rel="modulepreload" href="js/places.js">
+<link rel="modulepreload" href="js/desk.js">
+<link rel="modulepreload" href="js/compare.js">
+<link rel="modulepreload" href="js/activity.js">
+<link rel="modulepreload" href="js/settings.js">
+<link rel="modulepreload" href="js/complaint.js">
+<link rel="modulepreload" href="js/findings.js">
 </head>
 <body data-view="home">
 
 <header class="sign">
-  <button class="logo" id="home" aria-label="Red Pen, back to the front"><svg viewBox="0 0 34 26" aria-hidden="true"><path pathLength="1" d="M27 5C20 1 8 2 4 9c-4 8 5 14 15 13 9-1 14-7 11-12C27 5 17 2 9 5"/></svg><span>Red Pen</span></button>
+  <button class="logo" id="home" aria-label="Red Pen, home"><svg viewBox="0 0 34 26" aria-hidden="true"><path pathLength="1" d="M27 5C20 1 8 2 4 9c-4 8 5 14 15 13 9-1 14-7 11-12C27 5 17 2 9 5"/></svg><span>Red Pen</span></button>
+  <nav class="places" aria-label="Main"><a href="#" data-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a><a href="#bills" data-go="bills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5"/></svg><span>Bills</span></a><a href="#money" data-go="money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16v12H4zM4 7l11-3v3M15.5 13h.01"/></svg><span>My money</span></a><a href="#habits" data-go="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.5 4.500L19 7"/></svg><span>My habits</span></a><a href="#activity" data-go="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Activity</span></a><a href="#settings" data-go="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.2 2.200M16.2 16.200l2.2 2.200M18.4 5.600l-2.2 2.200M7.8 16.200l-2.2 2.2"/></svg><span>Settings</span></a></nav>
   <div class="sign-tools">
-    <button class="plate small voice" id="voice" aria-label="The pen’s voice"></button>
+    <button class="plate small voice" id="voice"></button>
     <button class="plate small" id="place" aria-label="Change country and language"></button>
-    <button class="plate small" id="openCalc" aria-label="Calculator"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2"/><path d="M8.500 6.500h7M9 12h.01M12 12h.01M15 12h.01M9 16.500h.01M12 16.500h.01M15 16.500h.01"/></svg><b>Calculator</b></button>
-    <button class="plate small" id="openSpike" aria-label="My savings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M12 17v3M5 21h14M5 7h14v10l-2.3-1.6L14.300 17 12 15.400 9.700 17l-2.400-1.600L5 17z"/></svg><b>My savings</b> <span id="spikeCount" class="num"></span></button>
+    <a class="gear" href="#settings" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.2 2.200M16.2 16.200l2.2 2.200M18.4 5.600l-2.2 2.200M7.8 16.200l-2.2 2.2"/></svg></a>
   </div>
 </header>
 
-<section class="shutter" id="shutter" aria-label="Start">
+<section class="shutter" id="shutter" aria-label="Red Pen">
   <div class="backdrop" aria-hidden="true"><div class="rosette" id="rosette"></div></div>
   <div class="painted">
-    <div class="hero">
-    <h1 data-raw>Pay for <br class="slim">what <br class="wide">you <br class="slim"><span class="ring">chose.<svg viewBox="0 0 300 40" preserveAspectRatio="none" aria-hidden="true"><path d="M4 21C78 9 186 6 296 13C214 13 132 20 62 33"/></svg></span></h1>
-    <p class="lead">Take a photo of any bill. Red Pen finds charges you never agreed to and helps you get your money back.</p>
-    <div class="switch stage" id="stage" role="group" aria-label="Have you paid it?"><button type="button" data-stage="before" aria-pressed="true">Not paid yet</button><button type="button" data-stage="paid" aria-pressed="false">Already paid</button></div>
-    <p class="rival-note" id="rivalNote" hidden></p>
-    <div class="row-buttons">
-      <button class="plate big add" id="shoot"><svg class="slip-pic" viewBox="0 0 32 44" aria-hidden="true"><path d="M2 1.500h28v40l-3.500-2.700-3.500 2.700-3.500-2.700-3.500 2.700-3.500-2.700-3.500 2.700-3.500-2.700L2 41.500z" fill="#fff" stroke="#10251f" stroke-width="1.500" stroke-linejoin="round"/><path d="M7 10h9M7 17h7M7 24h9M22 10h3M22 17h3M22 24h3" stroke="#10251f" stroke-width="1.500" stroke-linecap="round"/><ellipse cx="16" cy="17.200" rx="12.500" ry="4.800" fill="none" stroke="#c4122f" stroke-width="1.800" transform="rotate(-4 16 17)"/></svg><span><b>Add a bill</b> <small>Photo, screenshot or PDF</small></span></button>
-      <button class="plate white" id="pasteText">Paste the text</button>
+    <div class="page" data-page="home">
+      <div class="hero">
+        <h1>Your money deserves a second look.</h1>
+        <p class="lead">Check bills, understand charges and make smarter money decisions.</p>
+        <form class="desk" id="desk">
+          <textarea id="deskText" rows="2" maxlength="9000" placeholder="Ask a money question, or paste a bill" aria-label="Ask a money question, or paste a bill"></textarea>
+          <div class="desk-tools">
+            <button class="attach" type="button" id="shoot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.500l-8.3 8.300a5 5 0 0 1-7.1-7.100L13 4.300a3.3 3.3 0 0 1 4.7 4.700l-8.3 8.300a1.7 1.7 0 0 1-2.4-2.400l7.6-7.6"/></svg><span>Photo or PDF</span></button>
+            <button class="mic" id="deskMic" type="button" aria-label="Speak instead" aria-pressed="false"></button>
+            <button class="plate red">Go</button>
+          </div>
+        </form>
+        <p class="rival-note" id="rivalNote" hidden></p>
+        <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
+        <ul class="quick" aria-label="Or start here"><li><button type="button" data-do="check">Check a bill</button></li><li><button type="button" data-do="charge">Understand a charge</button></li><li><button type="button" data-do="plan">Plan my money</button></li><li><button type="button" data-do="subs">Review subscriptions</button></li><li><button type="button" data-do="compare">Compare purchases</button></li><li><button type="button" data-do="ask">Ask Red Pen</button></li></ul>
+        <p class="hand">No bill to hand? <button type="button" data-do="sample">Open a made-up flight booking</button></p>
+      </div>
     </div>
-    <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
-      <nav class="quick" aria-label="Tools"><button type="button" data-for="openPayday">Payday plan</button><button type="button" data-for="openWait">Wait a day</button><button type="button" data-for="openLimit">Monthly limit</button><button type="button" data-for="openSubs">Subscriptions</button><button type="button" data-for="play">Your banknote</button></nav>
-    </div>
-    <section class="bills tools wide-band" id="tools" aria-labelledby="toolsTitle">
-      <header><h2 id="toolsTitle">Save every month</h2><p>Four small tools. Your numbers stay on this device.</p></header>
-      <ul id="toolList"></ul>
+    <div class="page" data-page="bills" hidden>
+      <header class="page-head"><h1>Bills</h1><p>Add one. Red Pen checks every sum, shows what to question and writes what to say.</p>
+        <div class="row-buttons"><button class="plate red big" type="button" id="addBill">Add a bill</button><button class="plate white" type="button" id="pasteText">Paste the text</button><button class="plate white" type="button" id="compareBills">Compare two</button></div></header>
+      <section class="bills wide-band" id="bills" aria-labelledby="everydayTitle">
+        <header><h2 id="everydayTitle">Where bills hide money</h2><p>These bills are made up. The tricks on them are real. Open one to see how a check looks.</p></header>
+        <ul id="everyday"></ul>
+      </section>
+    <section class="how" aria-labelledby="howTitle">
+      <h2 id="howTitle">How it works inside</h2>
+      <ol class="steps">
+        <li><b>Reads it</b><p>A photo, PDF, pasted text or your voice becomes a list of items, fees and taxes.</p><small data-raw>Token Factory, Document AI, Saaras</small></li>
+        <li><b>Recalculates it</b><p>Quantity times price, percentages, tax on wrong amounts, repeated lines, the price printed on the pack. This is plain code, so the sums are never an AI’s guess.</p><small>Plain code</small></li>
+        <li><b>Questions the extras</b><p>Every fee, tip and add-on is sorted by type and checked against consumer rules where your country has them, with a link to the source.</p><small data-raw>Sarvam Prism</small></li>
+        <li><b>Gets it off the bill</b><p>Before you pay, it tells you what to untick. After you’ve paid, it writes the refund message in your language and reads it out loud.</p><small data-raw>Sarvam 105B, Sarvam Translate, Bulbul</small></li>
+        <li><b>Stops the next one</b><p>It adds up your fees over time, spots charges that repeat, and warns you when an order would break your monthly limit.</p><small>Saved in this browser only</small></li>
+      </ol>
     </section>
+    </div>
+    <div class="page" data-page="money" hidden>
+      <header class="page-head"><h1>My money</h1><p>Plan the month before it starts. Your numbers stay in this browser.</p></header>
+      <section class="bills tools wide-band" aria-label="Plans"><ul id="toolList"></ul></section>
+      <div class="leaf" id="moneyBody"></div>
+    </div>
+    <div class="page" data-page="habits" hidden>
     <section class="play wide-band" id="play" aria-labelledby="playTitle">
       <div class="play-top">
         <div>
-          <h2 id="playTitle">How responsible are you with money?</h2>
+          <h1 id="playTitle">How responsible are you with money?</h1>
           <p class="lead-in">Take eight situations from your own life. Every answer engraves a line on a banknote that’s only yours, and your score becomes its value.</p>
           <p class="pick">What do you do?</p>
           <div class="who-home" id="whoHome"></div>
@@ -112,26 +147,16 @@
       <div class="medal-head"><h3>Seals for your note</h3><p id="medalCount"></p></div>
       <ul class="medals" id="medals"></ul>
     </section>
-    <section class="bills wide-band" id="bills" aria-labelledby="everydayTitle">
-      <header><h2 id="everydayTitle">Where bills hide money</h2><p>Made-up bills with real tricks. Open one and see what Red Pen finds.</p></header>
-      <ul id="everyday"></ul>
-    </section>
-    <section class="how" aria-labelledby="howTitle">
-      <h2 id="howTitle">How it works inside</h2>
-      <ol class="steps">
-        <li><b>Reads it</b><p>A photo, PDF, pasted text or your voice becomes a list of items, fees and taxes.</p><small data-raw>Token Factory, Document AI, Saaras</small></li>
-        <li><b>Recalculates it</b><p>Quantity times price, percentages, tax on wrong amounts, repeated lines, the price printed on the pack. This is plain code, so the sums are never an AI’s guess.</p><small>Plain code</small></li>
-        <li><b>Questions the extras</b><p>Every fee, tip and add-on is sorted by type and checked against consumer rules where your country has them, with a link to the source.</p><small data-raw>Sarvam Prism</small></li>
-        <li><b>Gets it off the bill</b><p>Before you pay, it tells you what to untick. After you’ve paid, it writes the refund message in your language and reads it out loud.</p><small data-raw>Sarvam 105B, Sarvam Translate, Bulbul</small></li>
-        <li><b>Stops the next one</b><p>It adds up your fees over time, spots charges that repeat, and warns you when an order would break your monthly limit.</p><small>Saved in this browser only</small></li>
-      </ol>
-    </section>
-    <section class="finale wide-band" id="finale" aria-labelledby="finaleTitle">
-      <h2 id="finaleTitle">Your turn.</h2>
-      <p>Open the last thing you paid for, or the one you’re about to. We’ll go through it together.</p>
-      <button class="plate big add" type="button" id="shootLast"><span><b>Add a bill</b> <small>Photo, screenshot or PDF</small></span></button>
-      <small>Free, with nothing to install and no account.</small>
-    </section>
+      <section class="bills tools wait-home" aria-label="Wait a day"><ul id="waitCard"></ul></section>
+    </div>
+    <div class="page" data-page="activity" hidden>
+      <header class="page-head"><h1>Activity</h1><p>What you checked, and what came of it.</p></header>
+      <div class="leaf" id="activityBody"></div>
+    </div>
+    <div class="page" data-page="settings" hidden>
+      <header class="page-head"><h1>Settings</h1></header>
+      <div class="leaf" id="settingsBody"></div>
+    </div>
   </div>
   <div class="pen3d" id="pen3d" aria-hidden="true"><img src="pen/shadow.webp" alt=""><canvas></canvas></div>
 </section>
@@ -148,7 +173,6 @@
   <section class="side" id="side" aria-live="polite"></section>
 </main>
 
-<form class="ask-bar" id="askBar"><input id="askText" type="text" maxlength="500" placeholder="Ask the pen anything" aria-label="Ask the pen anything" autocomplete="off"><button class="mic" id="askMic" type="button" aria-label="Speak instead"></button><button class="plate small">Ask</button></form>
 <button class="ask-pen" id="askPen" aria-label="Ask the pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H11l-5 4v-4H4z"/></svg><span>Ask the pen</span></button>
 
 <dialog id="world" class="sheet wide">
@@ -223,9 +247,9 @@
 
 <dialog id="photoView" class="photo-view"><form method="dialog"><button class="plate small">Close</button></form><img alt="Your bill"></dialog>
 
-<dialog id="spike" class="spike-view">
+<dialog id="compare" class="spike-view subs-view">
   <form method="dialog"><button class="plate small">Close</button></form>
-  <div id="spikeBody"></div>
+  <div id="compareBody"></div>
 </dialog>
 
 <dialog id="payday" class="spike-view subs-view">
