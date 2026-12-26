@@ -51,3 +51,10 @@ test('a number nobody said is caught', () => {
   assert.equal(grounded(cleanFigure({ kind: 'sum', line: '120+80' }), 'what is 120 plus 80'), true);
   assert.equal(grounded(f, 'five lakh at ten percent for three years'), true);
 });
+test('a percentage in the wrong field is put right, not asked for again', () => {
+  const pays = (f) => figure(cleanFigure({ kind: 'discount', amount: 2499, ...f }), 'INR').say[0];
+  assert.match(pays({ off: 30, extra: 10 }), /1,574\.37/);
+  assert.match(pays({ rate: 30, extra: 10 }), /1,574\.37/);
+  assert.match(pays({ off: 30, rate: 10 }), /1,574\.37/);
+  assert.match(figure(cleanFigure({ kind: 'add_percent', amount: 4500, off: 18 }), 'INR').say[1], /5,310\.00/);
+});
