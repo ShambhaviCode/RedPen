@@ -67,7 +67,7 @@ const drawHome = async () => {
 let hooks = {}, shown = [];
 const done = () => {
   const bills = spike.all().filter((b) => !b.sample);
-  return earned({ checked: bills.length, saved: bills.filter((b) => b.saved > 0).length, planned: Boolean(myPlan()), skipped: Object.keys(waitNotes().not_bought_by_currency).length, limit: Object.keys(limits()).length > 0,
+  return earned({ checked: bills.length, saved: bills.filter((b) => b.saved > 0).length, planned: Boolean(myPlan()), skipped: Object.keys(waitNotes().decided_not_to_buy_which_is_not_savings).length, limit: Object.keys(limits()).length > 0,
     cut: subscriptions().filter((s) => s.cut).length, won: Boolean(me.won), perfect: Boolean(me.perfect), best: me.best || 0, safe: Boolean(me.safe), pledged: Boolean(vow), kept: vow?.days?.length || 0 });
 };
 /** Draws the badges again and says so when there is a new one. */
@@ -81,7 +81,7 @@ function refresh() {
   const names = MEDALS.filter((m) => fresh.includes(m.id)).map((m) => m.name);
   toast(names.length === 1 ? `New badge: ${names[0]}` : `${names.length} new badges`);
 }
-const GO = { first: () => hooks.add(), back: () => $('openSpike').click(), payday: () => $('openPayday').click(), wait: () => $('openWait').click(), limit: () => $('openLimit').click(), subs: () => $('openSubs').click(), practice: () => hooks.practice(), eye: () => openCatch(), test: () => openTest(), safe: () => openTest(), pledge: () => openPledge(), week: () => openPledge() };
+const GO = { first: () => hooks.add(), back: () => hooks.go('activity'), payday: () => hooks.tool('payday'), wait: () => hooks.tool('wait'), limit: () => hooks.tool('limit'), subs: () => hooks.tool('subs'), practice: () => hooks.practice(), eye: () => openCatch(), test: () => openTest(), safe: () => openTest(), pledge: () => openPledge(), week: () => openPledge() };
 function drawMedals() {
   $('medalCount').textContent = `${shown.length} of ${MEDALS.length} earned`;
   $('medals').replaceChildren(...MEDALS.map((m) => {
@@ -178,9 +178,9 @@ function begin(list) {
   next();
 }
 const HELP = {
-  spend: ['Put the next thing you didn’t plan to buy on a one-day wait.', 'Open Wait a day', () => $('openWait').click()],
-  save: ['Make a payday plan, so saving happens before spending.', 'Open Payday plan', () => $('openPayday').click()],
-  borrow: ['See which debt to clear first, and when it’s gone.', 'Open Payday plan', () => $('openPayday').click()],
+  spend: ['Put the next thing you didn’t plan to buy on a one-day wait.', 'Open Wait a day', () => hooks.tool('wait')],
+  save: ['Make a payday plan, so saving happens before spending.', 'Open Payday plan', () => hooks.tool('payday')],
+  borrow: ['See which debt to clear first, and when it’s gone.', 'Open Payday plan', () => hooks.tool('payday')],
   safe: ['Promise never to share a code or a PIN, and sign it.', 'Sign that promise', () => openPledge(PLEDGES[3])],
 };
 async function result(answers) {

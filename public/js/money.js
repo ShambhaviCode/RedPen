@@ -1,5 +1,6 @@
 // Savings, charges that keep coming back, monthly limits and bank messages. All sums happen here, on your device.
 import { guessType } from './check.js';
+import { ledger } from './ledger.js';
 import { roundTo, amounts } from './currency.js';
 const KEY = 'redpen.limits.v1';
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -14,28 +15,17 @@ export function setLimit(currency, amount) {
 }
 
 const month = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}`; };
+/** A cart somebody only looked at hasn't cost anything. */
+const paid = (b) => !(b.open && b.stage === 'before');
 /** What was really paid this month in one currency: bills minus what came back. */
 export const spent = (bills, currency, now = Date.now()) =>
-  r2(bills.filter((b) => b.bill.currency === currency && month(b.at) === month(now)).reduce((a, b) => a + (b.bill.total || 0) - (b.saved || 0), 0));
+  r2(bills.filter((b) => paid(b) && b.bill.currency === currency && month(b.at) === month(now)).reduce((a, b) => a + (b.bill.total || 0) - (b.saved || 0), 0));
 
 /** Where a new amount would leave you: { share, left, level } with level ok, near (80%) or over. */
 export function against(limit, already, extra = 0) {
   if (!(limit > 0)) return null;
   const sum = r2(already + extra), share = sum / limit;
   return { sum, share, left: r2(limit - sum), level: share > 1 ? 'over' : share >= 0.8 ? 'near' : 'ok' };
-}
-
-/** What was saved, per currency: back = refunds, kept = taken off before paying, better = the cheaper app won. */
-export function savings(bills) {
-  const out = {};
-  for (const b of bills) {
-    if (!(b.saved > 0 || b.better > 0)) continue;
-    const s = (out[b.bill.currency] ||= { back: 0, kept: 0, better: 0, total: 0 });
-    s[b.how === 'kept' ? 'kept' : 'back'] = r2(s[b.how === 'kept' ? 'kept' : 'back'] + (b.saved || 0));
-    s.better = r2(s.better + (b.better || 0));
-    s.total = r2(s.back + s.kept + s.better);
-  }
-  return out;
 }
 
 const DAY = 864e5;
@@ -82,22 +72,21 @@ export const waiting = (bills, now = Date.now()) => bills.filter((b) => b.asked 
 
 /** A summary for the chatbot, so it never has to add anything up. */
 export function summary(bills, now = Date.now()) {
-  const out = {};
-  for (const { bill, saved = 0, asked, at, how, better = 0, found = 0 } of bills) {
-    const s = (out[bill.currency] ||= { bills: 0, paid_all_time: 0, paid_this_month: 0, worth_asking_about: 0, got_back: 0, kept_before_paying: 0, saved_by_switching_app: 0, waiting_for: 0, fees: {}, biggest: null });
-    const paid = r2((bill.total || 0) - saved);
+  const out = {}, book = ledger(bills);
+  for (const b of bills) {
+    const { bill, saved = 0, at } = b;
+    const s = (out[bill.currency] ||= { bills: 0, paid_all_time: 0, paid_this_month: 0, fees: {}, biggest: null }), cost = paid(b) ? r2((bill.total || 0) - saved) : 0;
     s.bills++;
-    s.paid_all_time = r2(s.paid_all_time + paid);
-    if (month(at) === month(now)) s.paid_this_month = r2(s.paid_this_month + paid);
-    if (how === 'kept') s.kept_before_paying = r2(s.kept_before_paying + saved); else s.got_back = r2(s.got_back + saved);
-    if (found && !saved && !asked) s.worth_asking_about = r2(s.worth_asking_about + found);
-    s.saved_by_switching_app = r2(s.saved_by_switching_app + better);
-    if (asked && !saved) s.waiting_for = r2(s.waiting_for + asked.amount);
+    s.paid_all_time = r2(s.paid_all_time + cost);
+    if (month(at) === month(now)) s.paid_this_month = r2(s.paid_this_month + cost);
     for (const c of bill.charges) if (c.amount > 0 && !/\b(tax(es)?|vat|[csi]?gst|iva|tva)\b|round/i.test(c.name)) s.fees[c.name] = r2((s.fees[c.name] || 0) + c.amount);
     if (!s.biggest || bill.total > s.biggest.total) s.biggest = { shop: bill.shop, total: bill.total };
   }
-  for (const s of Object.values(out)) s.saved_in_total = r2(s.got_back + s.kept_before_paying + s.saved_by_switching_app);
-  for (const s of Object.values(out)) s.fees_total = r2(Object.values(s.fees).reduce((a, b) => a + b, 0));
+  for (const [c, s] of Object.entries(out)) {
+    const m = book[c] || {};
+    Object.assign(s, { worth_questioning_not_agreed_yet: m.potential || 0, refund_asked_for_not_arrived: m.asked || 0, marked_as_avoided_not_confirmed: m.estimated || 0, confirmed_as_avoided_by_bank_message: m.verified || 0, refunds_received: m.recovered || 0 });
+    s.fees_total = r2(Object.values(s.fees).reduce((x, y) => x + y, 0));
+  }
   return out;
 }
 
@@ -113,6 +102,8 @@ export function parseDebit(text, home = 'INR') {
   return found.sort((a, b) => b.score - a.score)[0] || null;
 }
 
-export const asCsv = (bills) => [['Date added', 'Seller', 'Bill date', 'Country', 'Currency', 'Total', 'Got back', 'Kept before paying', 'Saved by switching app', 'Waiting for'],
-  ...bills.map((b) => [new Date(b.at).toISOString().slice(0, 10), b.bill.shop, b.bill.date, b.bill.country, b.bill.currency, b.bill.total ?? '', b.how === 'kept' ? 0 : b.saved || 0, b.how === 'kept' ? b.saved || 0 : 0, b.better || 0, b.asked && !b.saved ? b.asked.amount : 0])]
-  .map((row) => row.map((v) => { const s = String(v ?? ''); const safe = /^[=+\-@\t]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; }).join(',')).join('\r\n');
+const cell = (v) => { const s = String(v ?? ''); const safe = /^[=+\-@\t]/.test(s) && Number.isNaN(Number(s)) ? `'${s}` : s; return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe; };
+/** Every bill with what happened to it, for a spreadsheet. */
+export const asCsv = (bills) => [['Date added', 'Seller', 'Bill date', 'Country', 'Currency', 'Total', 'Worth questioning', 'Asked for', 'Marked as avoided', 'Confirmed as avoided', 'Refunded'],
+  ...bills.map((b) => { const m = ledger([b])[b.bill.currency] || {}; return [new Date(b.at).toISOString().slice(0, 10), b.bill.shop, b.bill.date, b.bill.country, b.bill.currency, b.bill.total ?? '', m.potential || 0, m.asked || 0, m.estimated || 0, m.verified || 0, m.recovered || 0]; })]
+  .map((row) => row.map(cell).join(',')).join('\r\n');

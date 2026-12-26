@@ -1,36 +1,41 @@
 import { check, toAsk, taxOnTop } from './check.js';
+import { finding, inOrder, notChecked, tally } from './findings.js';
 import { drawCard, confetti } from './card.js';
 import { SAMPLES } from './samples.js';
 import { mark, clear, stop } from './pen.js';
 import { rosette } from './rosette.js';
 import { mountPen } from './bigpen.js';
 import { openSubs, renewalsSoon, subscriptions } from './subs.js';
-import { subTotals } from './subsmaths.js';
 import { everyday } from './everyday.js';
 import { setupPlay, openTest, openCatch, openPledge, reprint } from './play.js';
 import { say, hush } from './voice.js';
 import { hearFrom } from './mic.js';
 import { stopListening } from './listen.js';
 import { parts } from './earmaths.js';
-import { $, h, env, api, toast, nudge, reveal, still, wait, alertUser, money as inCurrency, MIC, BARS } from './kit.js';
+import { $, h, env, api, toast, nudge, reveal, still, wait, alertUser, locale, money as inCurrency, MIC, BARS } from './kit.js';
 import { ALL_COUNTRIES, currencyOf, countryName, ownName, isRtl, INDIAN } from './world.js';
 import { firstPlace, worldPicker } from './worldpick.js';
 import { setLanguage, t } from './i18n.js';
-import { limitLine, watchLimit, budgetBox, lateRefunds, calendar, exportBills, bankBox, voiceNote, theirReply, ratesFrom } from './extras.js';
+import { limitLine, watchLimit, budgetBox, lateRefunds, bankBox, voiceNote, theirReply, ratesFrom } from './extras.js';
 import { limits } from './money.js';
 import { weeklyBox } from './cowork.js';
-import { openCalc } from './calc.js';
 import { openPayday } from './payday.js';
 import { openWait, waitOver, addWait } from './wait.js';
-import { step, compareBox, goalBox, planBox, leakBox, savedHead, savedWords } from './save.js';
+import { step, compareBox, goalBox, planBox } from './save.js';
+import { go, onOpen, refresh, setupPlaces, scrollToPart, place as where } from './places.js';
+import { setupDesk } from './desk.js';
+import { drawActivity, real } from './activity.js';
+import { drawSettings } from './settings.js';
+import { openCompare } from './compare.js';
+import { letterText, findingsText, NEXT } from './complaint.js';
 import { tear, correct, roll } from './paper.js';
 import { readAloud, setupReader, warm, VOICED } from './reader.js';
 import { CURRENCIES, currencyName, digits, readNumber, roundTo } from './currency.js';
-import { convert } from './rates.js';
-import { setupTalk, openTalk, talkLanguageChanged } from './talk.js';
+import { convert, rateDay } from './rates.js';
+import { setupTalk, openTalk, askPen, talkLanguageChanged } from './talk.js';
 import { crew, newSlip } from './crew.js';
 import { scan } from './scan.js';
-import { setupGuide, tell, greetAgain, voiceOn } from './guide.js';
+import { setupGuide, tell, greetAgain, voiceOn, switchVoice, wantsVoice } from './guide.js';
 import * as spike from './spike.js';
 
 const dir = (l) => (isRtl(l) ? 'rtl' : 'ltr');
@@ -60,16 +65,20 @@ function view(name) {
   const home = name === 'home';
   $('counter').inert = home;
   $('shutter').inert = !home;
-  bigPen?.awake(home);
+  bigPen?.awake(home && where() === 'home');
   scrollTo(0, 0);
 }
 
-function goHome() {
+/** Closes the open bill. The page behind it is wherever you were. */
+function leaveBill() {
+  if (document.body.dataset.view === 'home') return;
   job++;
   stop();
   hush();
   view('home');
+  refresh();
 }
+const goHome = () => go('home');
 
 // ---- The bill -------------------------------------------------------------------------------
 function drawBill() {
@@ -168,7 +177,9 @@ function recheck() {
 async function result(mine, redo = false) {
   const found = redo ? now : check(now.bill, money);
   now.more = h('div', { class: 'row-buttons after-pay' });
+  if (!redo) found.flags = inOrder(found.flags);
   Object.assign(now, { flags: found.flags, itemsTotal: found.itemsTotal });
+  if (!redo) keepInHistory();
   hush();
   if (!found.flags.length) {
     clear($('paper'));
@@ -177,16 +188,16 @@ async function result(mine, redo = false) {
     $('side').replaceChildren(
       stageSwitch(redo), versus, h('div', { class: 'stamp' }, 'All good'),
       h('h2', {}, 'The sums are right.'),
-      h('p', { class: 'extra' }, 'Nothing here looks out of place. I can’t see the price you were first shown, so check it matches.'),
+      h('p', { class: 'extra' }, 'Every sum on it adds up, and no charge looks out of place.'), notChecked(now.bill),
       ...[limitLine(now.id, now.bill)].filter(Boolean), verdict('clean'), crew, askBox(), ...(now.stage === 'paid' ? [bankBox(now.bill), theirReply()] : []), h('div', { class: 'done-wrap' }, doneBox()), now.more, smallPrint());
     paintVersus(versus);
     showVersus();
     if (!redo) tell('The sums are right. Nothing to take off.');
     return;
   }
-  const ui = now.ui = { sum: h('div', { class: 'sum' }), head: h('h2'), extra: h('p', { class: 'extra' }), limit: h('div'), fx: h('p', { class: 'extra' }), list: h('ol', { class: 'flags' }), say: h('section', { class: 'say' }), done: h('div', { class: 'done-wrap' }), versus: h('div') };
+  const ui = now.ui = { sum: h('div', { class: 'sum' }), head: h('h2'), extra: h('p', { class: 'extra' }), limit: h('div'), fx: h('p', { class: 'extra' }), list: h('ol', { class: 'flags' }), tally: h('div', { class: 'tally-lines' }), say: h('section', { class: 'say' }), done: h('div', { class: 'done-wrap' }), versus: h('div') };
   ui.verdict = verdict(now.stage === 'paid' ? 'found' : 'before');
-  $('side').replaceChildren(stageSwitch(redo), ui.versus, ui.sum, ui.head, ui.extra, ui.fx, ui.limit, ui.verdict, crew, ui.list, ...(now.stage === 'paid' ? [ui.say, askBox(), bankBox(now.bill), theirReply(), ui.done] : [ui.done, now.more, ui.say, askBox()]), smallPrint());
+  $('side').replaceChildren(stageSwitch(redo), ui.versus, ui.sum, ui.head, ui.extra, ui.fx, ui.tally, ui.limit, ui.verdict, ui.list, notChecked(now.bill), crew, ...(now.stage === 'paid' ? [ui.say, askBox(), bankBox(now.bill), theirReply(), ui.done] : [ui.done, now.more, ui.say, askBox()]), smallPrint());
   const line = limitLine(now.id, now.bill);
   if (line) ui.limit.append(line);
   drawFlags(ui.list);
@@ -207,7 +218,7 @@ async function result(mine, redo = false) {
   if (mine !== job || !$('side').contains(ui.sum)) return;
   totals();
   toResult(ui);
-  if (total > 0) tell(now.stage === 'before' ? `You may not have to pay ${money(cents(total + taxOnTop(found.flags)))} of this. I circled why.` : `Ask for ${money(total)} back. I wrote the message for you.`);
+  if (total > 0) tell(now.stage === 'before' ? `${money(cents(total + taxOnTop(found.flags)))} on this bill is worth a look before you pay. I marked where.` : `${money(total)} is worth asking about. I wrote the message for you.`);
 }
 
 /** On a phone the answer is below the bill, so once the pen is done the page moves down to it. Not if you are already scrolling. */
@@ -219,10 +230,7 @@ function toResult(ui) {
 
 const stageSwitch = (keep) => (keep && now.sw ? now.sw : (now.sw = h('div', { class: 'switch stage', role: 'group', 'aria-label': 'Have you paid?' }, ...[['before', 'Not paid yet'], ['paid', 'Already paid']].map(([v, t]) =>
   h('button', { type: 'button', 'aria-pressed': String(now.stage === v), onclick: () => { if (now.stage === v) return; setStage(v); now.stage = v; now.sw.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0) === (v === 'before')))); result(++job, true); } }, t)))));
-function setStage(v) {
-  stage = v;
-  $('stage').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.stage === v)));
-}
+const setStage = (v) => { stage = v; };
 
 const cents = (n) => roundTo(n, digits(now.bill.currency));
 const ticked = () => now.flags.filter((f) => f.done && !f.fine);
@@ -233,17 +241,22 @@ function paintVersus(box) {
   const show = rival && rival.id !== now.id;
   box.replaceChildren(show ? compareBox(rival, { id: now.id, bill: now.bill, sample: now.sample, price: price(), fixed: fixedItems() }, (won, diff) => {
     const mine = won.id === now.id;
-    spike.put({ id: won.id, at: Date.now(), bill: won.bill, sample: won.sample, saved: mine ? kept() : won.kept, how: 'kept', gone: mine ? ticked().map((f) => f.ref) : won.gone, better: diff, stage: 'before' });
+    spike.put({ id: won.id, at: Date.now(), bill: won.bill, sample: won.sample, saved: mine ? kept() : won.kept, how: 'kept', gone: mine ? ticked().map((f) => f.ref) : won.gone, better: diff, stage: 'before', settledAt: Date.now() });
     rival = null;
-    count();
     watchLimit(won.bill.currency);
-    openSpike(won.id);
-    confetti($('spikeBody'));
+    showActivity(won.id);
   }) : '');
 }
 
 // On a phone the comparison sits below the bill, so go straight to it.
 const showVersus = () => { if (rival && rival.id !== now.id && innerWidth <= 900) $('side').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' }); };
+
+let comparing = false; // the next bill is the first of two carts
+const cartOf = (id, bill, sample = null) => { const { itemsTotal } = check(bill); return { id, bill, sample, price: bill.total ?? itemsTotal, fixed: 0, kept: 0, gone: [] }; };
+const compareTwo = () => openCompare({
+  carts: () => { comparing = true; rival = null; setStage('before'); openAdd(); toast('Add the first cart. The second one comes next.'); },
+  example: () => { rival = cartOf('sample-mumbai', structuredClone(SAMPLES.mumbai.bill), 'mumbai'); setStage('before'); openSample(SAMPLES.mumbai.rival); },
+});
 
 /** Remembers this cart, then asks for the same order from somewhere else. */
 function findRival() {
@@ -252,6 +265,7 @@ function findRival() {
   if (other && !now.changed) return start({ id: `sample-${other}`, sample: other, bill: structuredClone(SAMPLES[other].bill), stage: 'before' });
   goHome();
   paintRivalNote();
+  openAdd();
 }
 function paintRivalNote() {
   $('rivalNote').hidden = !rival;
@@ -264,7 +278,8 @@ function totals(from) {
   ui.sum.hidden = !(total > 0);
   ui.sum.textContent = tidy(total);
   paintVersus(ui.versus);
-  ui.head.textContent = total > 0 ? (early ? 'you may not have to pay' : 'worth asking about') : flags.some((f) => f.fine) ? 'Nothing left to ask about' : 'Nothing to dispute, but worth knowing';
+  ui.tally.replaceChildren(...tally(flags).map((x) => h('p', {}, x)));
+  ui.head.textContent = total > 0 ? (early ? 'to look at before you pay' : 'worth asking about') : flags.some((f) => f.fine) ? 'Nothing left to ask about' : 'Nothing to dispute, but worth knowing';
   ui.extra.hidden = early || !(total > 0 && tax >= 0.01);
   ui.extra.textContent = `Plus about ${money(tax)} of tax charged on top.`;
   ui.say.hidden = !(total > 0) || (now.stage === 'before' && now.bill.online);
@@ -284,7 +299,8 @@ async function inMyMoney(total) {
   const mine = await convert(total, bill.currency, home);
   if (mine === null || now.ui !== ui || home !== currencyOf(env.country)) return;
   ui.fx.hidden = false;
-  ui.fx.replaceChildren(`About ${money(mine, home)} at today’s rate. `, ratesFrom());
+  const day = rateDay(locale());
+  ui.fx.replaceChildren(day ? `About ${money(mine, home)}, at the rate of ${day}. Your bank uses its own. ` : `About ${money(mine, home)}. Your bank uses its own rate. `, ratesFrom());
 }
 
 /** Shows on the bill itself what was taken off. Whole charges tear out, wrong sums get the right amount. */
@@ -327,12 +343,9 @@ async function drawFlags(list) {
       const fine = h('button', { class: 'fine-btn', lang: 'en' }, f.fine ? 'Put it back' : 'It’s fine, leave it');
       fine.onclick = () => { f.fine = !f.fine; f.done = false; now.says = {}; paint(words, code); totals(); fillSay(now.ui.say); list.querySelectorAll('.fine-btn')[flags.filter((x, k) => k < i && x.amount > 0).length]?.focus(); };
       const [todo, did] = step(f, now.bill.online), before = now.stage === 'before' && f.amount > 0 && !f.fine;
-      const tick = before ? h('button', { class: 'did', type: 'button', 'aria-pressed': String(Boolean(f.done)), onclick: () => { f.done = !f.done; tick.setAttribute('aria-pressed', String(f.done)); totals(tick); } }, h('span', { class: 'box', html: '<svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M4 11.5l5 5L19 4"/></svg>' }), did) : null;
-      return h('li', { dir: dir(code), class: f.fine ? 'off' : null, onmouseenter: () => line.classList.add('lit'), onmouseleave: () => line.classList.remove('lit') },
-        h('span', { class: 'no' }, String(i + 1)), h('b', {}, words?.[i * 2] || f.title), h('span', { class: 'amt' }, f.amount > 0 ? tidy(f.amount) : ''),
-        h('p', {}, words?.[i * 2 + 1] || f.why),
-        h('span', { class: 'src', lang: 'en', dir: 'ltr' }, f.url ? h('a', { href: f.url, target: '_blank', rel: 'noopener' }, f.rule) : '', f.url ? `. ${f.sure}.` : `${f.sure}.`),
-        before ? h('p', { class: 'step' }, todo) : null, f.amount > 0 ? h('div', { class: 'choices' }, tick, fine) : null);
+      const tick = before ? h('button', { class: 'did', type: 'button', 'aria-pressed': String(Boolean(f.done)), onclick: () => { f.done = !f.done; tick.setAttribute('aria-pressed', String(f.done)); totals(tick); } }, h('span', { class: 'box', html: '<svg viewBox="0 0 22 22" aria-hidden="true"><path pathLength="1" d="M4 11.5l5 5L18 6"/></svg>' }), did) : null;
+      return finding(f, i, { words: words && [words[i * 2], words[i * 2 + 1]], code, dir: dir(code), money, todo: f.fine || !(f.amount > 0) ? null : before ? todo : 'Ask about it in the message below, or mark it as fine.', controls: f.amount > 0 ? h('div', { class: 'choices' }, tick, fine) : null,
+        onmouseenter: () => line.classList.add('lit'), onmouseleave: () => line.classList.remove('lit') });
     }));
   };
   paint(now.words[l], now.words[l] ? l : 'en');
@@ -483,7 +496,7 @@ async function fillSay(box, mine = job) {
     reveal(quote, words);
     const buttons = [h('button', { class: 'plate', onclick: () => copy(words) }, 'Copy'), h('button', { class: 'plate', onclick: () => share(words) }, 'Send it')];
     box.replaceChildren(title, quote, h('div', { class: 'row-buttons' }, ...(online ? [...buttons, play] : [play, ...buttons])), ...(how ? [how] : []),
-      h('div', { class: 'row-buttons more' }, h('button', { class: 'plate white', onclick: () => openTalk('practice') }, 'Practise first'), CLONED.includes(code) ? h('button', { class: 'plate white', onclick: () => voiceNote(words, code) }, 'Voice note, my voice') : null));
+      h('div', { class: 'row-buttons more' }, h('button', { class: 'plate white', onclick: () => complain() }, 'Write a formal complaint'), h('button', { class: 'plate white', onclick: () => openTalk('practice') }, 'Practise first'), CLONED.includes(code) ? h('button', { class: 'plate white', onclick: () => voiceNote(words, code) }, 'Voice note, my voice') : null));
   };
   if (now.says[l]) return show(now.says[l], l);
   const prepared = now.sample && !now.changed && !now.flags.some((f) => f.fine) && SAMPLES[now.sample].say;
@@ -506,10 +519,38 @@ async function fillSay(box, mine = job) {
   }
 }
 
+/** The formal letter, open for editing. It is built from the bill in code, so it holds nothing the bill doesn't. */
+async function complain() {
+  const { bill, flags } = now, open = flags.filter((f) => f.amount > 0 && !f.fine), next = NEXT[bill.country], body = $('noteBody');
+  const area = h('textarea', { rows: 16, 'aria-label': 'Your complaint', 'data-raw': true });
+  area.value = await letterText(bill, open);
+  body.replaceChildren(h('h2', {}, 'A formal complaint'), h('p', {}, 'Fill in the parts in square brackets and read it once before you send it. It only says what the bill shows.'), area,
+    h('div', { class: 'row-buttons' }, h('button', { class: 'plate', type: 'button', onclick: () => copy(area.value) }, 'Copy the letter'), h('button', { class: 'plate white', type: 'button', onclick: () => share(area.value) }, 'Send it'), h('button', { class: 'quiet', type: 'button', onclick: () => copy(findingsText(bill, open)) }, 'Copy the findings only')),
+    lang !== 'en' && live ? h('button', { class: 'quiet', type: 'button', onclick: async (e) => { e.currentTarget.disabled = true; area.value = await letterText(bill, open, t); area.dir = dir(lang); } }, h('span', {}, 'Write it in my language')) : '',
+    next ? h('p', { class: 'fine' }, 'If they don’t answer: ', h('a', { href: next.url, target: '_blank', rel: 'noopener' }, next.who), '. ', next.what) : '');
+  $('note').onclose = null;
+  $('note').showModal();
+}
+
 // Used when no model is available, for example after something is changed in the demo.
 const plainAsk = (open) => `Hi, please check my ${now.bill.online ? 'order' : 'bill'} from ${now.bill.shop}. ${open.map((f) => f.ask).join(' ')} Thank you.`;
 
+/** Changes what is kept about the open bill. A bill nobody kept yet stays that way unless make is set. */
+function remember(patch, make = true) {
+  const old = spike.all().find((b) => b.id === now.id);
+  if (!old && !make) return;
+  spike.put({ ...old, id: now.id, at: old?.at || Date.now(), bill: now.bill, sample: now.sample, changed: now.changed, ...patch });
+}
+/** Your own bills are listed under Activity as soon as they are checked. Made-up ones only when you settle them. */
+function keepInHistory() {
+  if (now.sample) return;
+  const old = spike.all().find((b) => b.id === now.id), done = old && (old.saved > 0 || old.asked || old.closed || old.better > 0);
+  remember({ found: cents(toAsk(now.flags) + taxOnTop(now.flags)), ...(done ? {} : { saved: 0, stage: now.stage, open: true }) });
+}
+const messaged = () => { if (now && document.body.dataset.view === 'counter') remember({ messaged: Date.now() }, false); };
+
 async function copy(words) {
+  messaged();
   try { await navigator.clipboard.writeText(words); toast('Copied.'); }
   catch {
     const t = h('textarea', { class: 'sr' });
@@ -522,6 +563,7 @@ async function copy(words) {
   }
 }
 async function share(words) {
+  messaged();
   if (navigator.share) {
     try { return await navigator.share({ text: words }); } catch (err) { if (err.name === 'AbortError') return; }
   }
@@ -584,7 +626,7 @@ function doneBox() {
     const off = kept(), full = now.bill.total ?? now.itemsTotal, canCompare = online && !rival;
     if (now.more) now.more.replaceChildren(...[canCompare ? h('button', { class: 'plate white', onclick: findRival }, 'Compare another app') : null, online ? h('button', { class: 'plate white', onclick: () => { addWait([{ name: now.bill.shop, amount: price(), currency: now.bill.currency }]); openWait(); } }, 'Wait a day') : null, again].filter(Boolean));
     return h('section', { class: 'done-box pay-box' }, payLine(off, full),
-      off > 0 ? h('button', { class: 'plate', onclick: () => settle(off, 'kept') }, `Keep ${tidy(off)}`) : h('button', { class: 'plate white', onclick: () => settle(0, 'kept') }, 'Pay as it is'));
+      off > 0 ? h('button', { class: 'plate', onclick: () => settle(off, 'kept') }, `I took off ${tidy(off)}`) : h('button', { class: 'plate white', onclick: () => settle(0, 'kept') }, 'Pay as it is'));
   }
   return h('section', { class: 'done-box' }, h('h3', {}, total > 0 ? (online ? 'Did they refund it?' : 'Did they fix it?') : 'Nothing to ask for here.'),
     h('div', { class: 'row-buttons' }, ...(total > 0
@@ -594,9 +636,8 @@ function doneBox() {
 
 const REMIND_DAYS = 5;
 function asked(amount) {
-  spike.put({ id: now.id, at: Date.now(), bill: now.bill, sample: now.sample, changed: now.changed, saved: 0, stage: 'paid', gone: now.flags.filter((f) => f.amount > 0 && !f.fine).map((f) => f.ref), asked: { amount: cents(amount), at: Date.now(), due: Date.now() + REMIND_DAYS * 864e5 } });
-  count();
-  openSpike(now.id);
+  remember({ saved: 0, open: false, closed: false, settledAt: Date.now(), stage: 'paid', gone: now.flags.filter((f) => f.amount > 0 && !f.fine).map((f) => f.ref), asked: { amount: cents(amount), at: Date.now(), due: Date.now() + REMIND_DAYS * 864e5 } });
+  showActivity(now.id);
   watchLimit(now.bill.currency);
 }
 
@@ -606,14 +647,13 @@ function settle(saved, how = 'back') {
   saved = cents(saved);
   const full = bill.total ?? now.itemsTotal, due = cents(full - saved);
   const mineKept = how === 'kept', open = mineKept ? ticked() : now.flags.filter((f) => f.amount > 0 && !f.fine);
-  spike.put({ id: now.id, at: Date.now(), bill, sample: now.sample, changed: now.changed, saved, how, stage: mineKept ? 'before' : 'paid', gone: saved > 0 ? open.map((f) => f.ref) : [] });
+  remember({ saved, how, open: false, closed: !(saved > 0), verified: false, asked: null, settledAt: Date.now(), stage: mineKept ? 'before' : 'paid', gone: saved > 0 ? open.map((f) => f.ref) : [] });
   rival = null;
-  count();
   watchLimit(bill.currency);
   $('paper').querySelectorAll('.line').forEach((l) => l.classList.toggle('struck', saved > 0 && open.some((f) => f.ref === l.dataset.ref)));
 
   const canvas = h('canvas', { role: 'img' });
-  const blurb = () => (saved > 0 ? { top: mineKept ? 'I saved' : 'I got back', big: tidy(saved), foot: 'Check yours before you pay' } : { top: 'Checked', big: tidy(due), foot: 'Check yours before you pay' });
+  const blurb = () => (saved > 0 ? { top: mineKept ? 'Taken off my bill' : 'I got back', big: tidy(saved), foot: 'Check yours before you pay' } : { top: 'Checked', big: tidy(due), foot: 'Check yours before you pay' });
   const paintCard = () => {
     const words = blurb(), worst = (saved > 0 ? open : now.flags.filter((f) => f.amount > 0)).slice().sort((a, b) => b.amount - a.amount).slice(0, 3);
     const nameOf = (f) => { const [k, i] = f.ref.split(':'); return k === 'item' ? bill.items[i].name : k === 'charge' ? bill.charges[i].name : k === 'total' ? 'Added up wrong' : 'Subtotal'; };
@@ -640,45 +680,43 @@ function settle(saved, how = 'back') {
   const named = h('input', { type: 'checkbox' });
   named.checked = Boolean(now.named);
   named.onchange = () => { now.named = named.checked; paintCard(); };
-  const head = h('div', {}, saved > 0 ? h('div', { class: 'stamp' }, mineKept ? 'Saved' : 'Refunded') : null, h('h2', {}, saved > 0 ? (mineKept ? `You kept ${money(saved)}.` : `You got ${money(saved)} back.`) : `${money(due)} ${mineKept ? 'to pay' : 'paid'}`), saved > 0 ? verdict(mineKept ? 'kept' : 'refunded') : null);
+  const head = h('div', {}, saved > 0 ? h('div', { class: 'stamp' }, mineKept ? 'Taken off' : 'Refunded') : null, h('h2', {}, saved > 0 ? (mineKept ? `${money(saved)} less on this bill.` : `You got ${money(saved)} back.`) : `${money(due)} ${mineKept ? 'to pay' : 'paid'}`), saved > 0 && mineKept ? h('p', { class: 'extra' }, 'It’s listed as marked by you. Once a bank message shows you paid the lower amount, it counts as confirmed.') : null, saved > 0 && mineKept ? bankBox(bill, { due, onMatch: () => { remember({ verified: true }); toast('Confirmed. You paid the lower amount.'); } }) : null, saved > 0 ? verdict(mineKept ? 'kept' : 'refunded') : null);
   $('side').replaceChildren(h('section', { class: 'settle' }, head,
     h('div', { class: 'card-row' }, canvas, h('div', {},
       h('div', { class: 'row-buttons' }, h('button', { class: 'plate', onclick: send }, 'Send the card'), h('button', { class: 'plate white', onclick: save }, 'Save it')),
       h('label', { class: 'tick' }, named, bill.online ? 'Show the company’s name' : 'Show the shop’s name'))),
-    h('div', { class: 'row-buttons' }, h('button', { class: 'plate', onclick: () => openSpike(now.id) }, saved > 0 ? 'Add it to my savings' : 'See my savings'), h('button', { class: 'quiet', onclick: () => result(job, mineKept) }, 'Back to the bill'), h('button', { class: 'quiet', onclick: goHome }, 'Check another'))));
+    h('div', { class: 'row-buttons' }, h('button', { class: 'plate', onclick: () => showActivity(now.id) }, 'See it in Activity'), h('button', { class: 'quiet', onclick: () => result(job, mineKept) }, 'Back to the bill'), h('button', { class: 'quiet', onclick: goHome }, 'Check another'))));
   paintCard();
   $('side').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' });
-  if (saved > 0) { setTimeout(() => mine === job && confetti(head), 260); tell(mineKept ? `You kept ${money(saved)}. That’s how it’s done.` : `You got ${money(saved)} back. That’s how it’s done.`); }
+  if (saved > 0) { setTimeout(() => mine === job && confetti(head), 260); tell(mineKept ? `${money(saved)} taken off. Check the final amount before you pay.` : `${money(saved)} is back with you. Well done.`); }
 }
 const smallPrint = () => h('p', { class: 'fine' }, `${live ? '' : 'You’re in the demo. Pasted bills are read on your device, and the voice is your device’s own. '}${live ? 'Voices are AI-generated. ' : ''}Red Pen can misread a bill, so compare before you send anything. It isn’t legal advice.`);
 
-const count = () => { $('spikeCount').textContent = savedWords(); };
-
-/** One line in the savings drawer that leads to the subscriptions. */
-function subsLine() {
-  const all = Object.entries(subTotals(subscriptions()));
-  return h('section', { class: 'subs-line' }, h('h3', {}, 'Subscriptions and budget'), h('p', {}, all.length ? `${new Intl.ListFormat('en').format(all.map(([c, t]) => money(t.year, c)))} a year goes to apps.` : 'See what your apps cost in a year.'),
-    h('button', { class: 'plate small', type: 'button', onclick: () => { $('spike').close(); openSubs(true); } }, 'Open them'));
-}
-
-function openSpike(fresh) {
-  const list = spike.all();
-  $('spikeBody').replaceChildren(
-    h('h2', {}, 'My savings'), savedHead(), goalBox(() => openSpike()), planBox(subscriptions()), weeklyBox(), subsLine(), leakBox() || '',
-    budgetBox(() => openSpike()), list.length ? h('h3', {}, 'My bills') : '', ...((open) => (open.length ? [h('p', { class: 'limit-line over' }, `${toAskWords(open)} is still worth asking about.`)] : []))(list.filter((b) => b.found > 0 && !b.saved && !b.asked)),
-    h('div', { class: 'stack' }, ...list.map((b, i) => h('div', { class: `slip${b.id === fresh ? ' new' : ''}`, style: `--r:${[-2, 1.4, -0.8, 2.1, -1.5][i % 5]}deg` },
-      h('b', {}, b.bill.shop), h('span', {}, money(b.bill.total ?? 0, b.bill.currency)),
-      h('div', {}, h('button', { 'aria-label': `Open ${b.bill.shop}`, onclick: () => { $('spike').close(); start({ ...b, again: true, stage: b.stage || 'paid', bill: structuredClone(b.bill) }); } }, 'Open'),
-        h('span', {}, b.saved > 0 || b.better > 0 ? (b.how === 'kept' ? `${money((b.saved || 0) + (b.better || 0), b.bill.currency)} kept` : `${money(b.saved, b.bill.currency)} back`) : b.asked ? `Waiting for ${money(b.asked.amount, b.bill.currency)}` : b.found > 0 ? `${money(b.found, b.bill.currency)} to ask about` : ''),
-        b.asked && !b.saved ? h('button', { onclick: () => { spike.put({ ...b, saved: b.asked.amount, how: 'back', asked: null }); count(); openSpike(); } }, 'It arrived') : null,
-        b.asked && !b.saved ? h('button', { onclick: () => calendar(b) }, 'Calendar') : null,
-        h('button', { 'aria-label': `Remove ${b.bill.shop}`, onclick: () => { spike.pull(b.id); count(); openSpike(); } }, 'Remove'))))),
-    list.length ? h('button', { class: 'quiet', onclick: exportBills }, 'Download as a spreadsheet') : '');
-  if (!$('spike').open) $('spike').showModal();
-}
+let fresh = null;
+/** Opens the list of bills, with one of them pointed out. */
+function showActivity(id) { fresh = id; go('activity'); }
+onOpen('activity', () => {
+  drawActivity({
+    open: (b) => start({ ...b, again: true, stage: b.stage || 'paid', bill: structuredClone(b.bill) }), add: openAdd,
+    arrived: (b) => { spike.put({ ...b, saved: b.asked.amount, how: 'back', asked: null, open: false, settledAt: Date.now() }); refresh(); },
+    remove: (b) => { spike.pull(b.id); refresh(); },
+  }, fresh);
+  fresh = null;
+});
+onOpen('money', () => $('moneyBody').replaceChildren(...[goalBox(refresh), budgetBox(refresh), planBox(subscriptions()), weeklyBox()].filter(Boolean)));
+onOpen('settings', () => drawSettings({ place: () => $('place').click(), voice: switchVoice, voiceOn: wantsVoice }));
 
 // ---- Starting -------------------------------------------------------------------------------
 async function start({ id, bill, sample = null, photo = null, changed = false, stage: when = stage, again = false }) {
+  if (comparing && !rival && !sample) {
+    comparing = false;
+    rival = cartOf(id, bill);
+    go('home');
+    paintRivalNote();
+    openAdd();
+    return toast(`Got the one from ${bill.shop}. Now add the second.`);
+  }
+  comparing = false;
   const mine = ++job;
   $('rivalNote').hidden = true;
   hush();
@@ -732,20 +770,19 @@ async function nextInPile() {
       const bill = await extract(file, null, await picture(file)), id = `b${Date.now()}-${pile.done}`;
       if (!ALL_COUNTRIES.includes(bill.country)) bill.country = env.country;
       const { flags } = check(bill, (n) => money(n, bill.currency));
-      spike.put({ id, at: Date.now(), bill, sample: null, saved: 0, stage: 'paid', found: roundTo(toAsk(flags) + taxOnTop(flags), digits(bill.currency)) });
+      spike.put({ id, at: Date.now(), bill, sample: null, saved: 0, stage: 'paid', open: true, found: roundTo(toAsk(flags) + taxOnTop(flags), digits(bill.currency)) });
       pile.ids.push(id);
-    } catch (err) { console.error(file.name, err); pile.bad.push(file.name); }
+    } catch (err) { pile.bad.push(file.name); }
     pile.done++;
     paintPile();
-    if ($('spike').open) openSpike();
+    refresh();
   }
   if (--pile.busy) return;
   $('pile').hidden = true;
-  count();
   const read = spike.all().filter((b) => pile.ids.includes(b.id)), hits = read.filter((b) => b.found > 0);
   alertUser(`${read.length} of ${pile.total} bills read.`, hits.length ? `${toAskWords(hits)} worth asking about in ${hits.length} of them.` : read.length ? 'Nothing to dispute in them.' : 'Try clearer pictures.');
   if (pile.bad.length) setTimeout(() => toast(`I couldn’t read ${new Intl.ListFormat('en').format(pile.bad.slice(0, 3))}.`, true), 5700);
-  if (read.length && !document.querySelector('dialog[open]')) openSpike(read[0].id);
+  if (read.length && !document.querySelector('dialog[open]')) showActivity(read[0].id);
 }
 function paintPile() {
   $('pile').hidden = false;
@@ -834,11 +871,8 @@ function shrink(img, max = 1600) {
 // ---- Wiring ---------------------------------------------------------------------------------
 const engraving = rosette($('rosette'));
 $('home').onclick = () => {
-  if (document.body.dataset.view !== 'home') return goHome();
-  $('shutter').scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' });
-  engraving.turn();
-  greetAgain();
-  reprint();
+  if (document.body.dataset.view === 'home' && where() === 'home') { $('shutter').scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); return engraving.turn(); }
+  goHome();
 };
 // ---- Adding a bill: drop, choose, photograph, paste, type or say it -------------------------
 let eye = null;
@@ -891,27 +925,29 @@ $('sayBill').onclick = async () => {
   const field = $('textForm').elements.text, said = await hearFrom($('sayBill'), { dictate: true, pause: 2400 });
   if (said) field.value = `${field.value}${field.value ? '\n' : ''}${said}`;
 };
-$('stage').querySelectorAll('button').forEach((b) => { b.onclick = () => setStage(b.dataset.stage); });
 everyday((id) => openSample(id), () => $('shoot').click());
-$('openCalc').onclick = openCalc;
+$('addBill').onclick = openAdd;
+$('compareBills').onclick = compareTwo;
 $('openPayday').onclick = () => openPayday(true);
 $('openWait').onclick = () => openWait(true);
-$('openLimit').onclick = () => { $('spike').classList.add('limit-first'); openSpike(); $('spikeBody').querySelector('.budgets input')?.focus({ preventScroll: true }); };
-$('spike').addEventListener('close', () => $('spike').classList.remove('limit-first'));
-$('openSpike').onclick = () => { openSpike(); const total = savedWords(); if (total) tell(`You’ve saved ${total} so far. Keep going.`, 'spike'); };
+/** The tools other parts of the page can open by name. */
+const tool = (name) => ({ payday: () => openPayday(true), wait: () => openWait(true), subs: () => openSubs(true), limit: () => { go('money'); scrollToPart($('limitPart')); $('limitPart').querySelector('input').focus({ preventScroll: true }); } })[name]?.();
 $('photoClip').onclick = () => $('photoView').showModal();
 const openSample = (id) => start({ id: `sample-${id}`, sample: id, bill: structuredClone(SAMPLES[id].bill) });
-$('shootLast').onclick = () => $('shoot').click();
-setupPlay({ add: () => $('shoot').click(), practice: () => openTalk('practice') });
-for (const b of document.querySelectorAll('.quick button')) b.onclick = () => (b.dataset.for === 'play' ? $('play').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) : $(b.dataset.for).click());
+setupPlay({ add: openAdd, practice: () => openTalk('practice'), go, tool });
+const desk = setupDesk({ bill: (text) => readBill(text), add: openAdd, compare: compareTwo, talk: askPen });
+const DO = { check: openAdd, charge: () => { desk.start('What is this charge for: '); }, plan: () => tool('payday'), subs: () => tool('subs'), compare: compareTwo, ask: () => openTalk('pen'), sample: () => openSample('flight') };
+for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => DO[b.dataset.do]();
 $('openSubs').onclick = () => { openSubs(true); };
 const place = worldPicker((what) => {
-  if (what === 'country') { if ($('spike').open) openSpike(); if (now?.ui && $('side').contains(now.ui.list)) totals(); return; }
+  if (what === 'country') { refresh(); if (now?.ui && $('side').contains(now.ui.list)) totals(); return; }
   lang = env.lang;
   hush();
   setLanguage(lang);
   talkLanguageChanged();
   greetAgain();
+  reprint();
+  refresh();
   if (now?.ui && $('side').contains(now.ui.list)) { drawFlags(now.ui.list); fillSay(now.ui.say); }
   if (!live && lang !== 'en') toast('Switching the whole page needs the live app with a Sarvam key. The demo has messages in हिन्दी, Español and Français.');
 });
@@ -919,11 +955,14 @@ setupReader();
 /** What the chat can do on the site when somebody asks for it. */
 const ACTIONS = {
   language: (code) => place('lang', code),
-  savings: () => openSpike(),
+  savings: () => go('activity'),
+  settings: () => go('settings'),
+  goal: () => { go('money'); scrollToPart($('goalPart')); },
+  limit: () => tool('limit'),
+  compare: compareTwo,
   subscriptions: () => openSubs(),
   payday: () => openPayday(true),
   wait: () => openWait(),
-  calculator: () => openCalc(),
   money_test: () => openTest(),
   game: () => openCatch(),
   pledge: () => openPledge(),
@@ -939,7 +978,7 @@ addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.class
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('dropping'); take([...e.dataTransfer.files]); });
 addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) return take([f]);
   const text = e.clipboardData?.getData('text/plain')?.trim();
-  if (text?.length > 20 && document.body.dataset.view === 'home' && !e.target.closest?.('input,textarea')) openText(text.slice(0, 9000));
+  if (text?.length > 20 && !e.target.closest?.('input,textarea')) openText(text.slice(0, 9000));
 });
 // On a phone the chat button would sit on the prices, so it leaves on the way down and comes back on the way up.
 let wasAt = 0;
@@ -950,9 +989,9 @@ $('shutter').addEventListener('scroll', () => {
   document.body.classList.toggle('downward', by > 0);
   wasAt = at;
 }, { passive: true });
-mountPen($('shutter'), $('pen3d'), () => $('shutter').querySelector('.ring')).then((pen) => {
+mountPen($('shutter'), $('pen3d'), () => null).then((pen) => {
   bigPen = pen;
-  bigPen.awake(document.body.dataset.view === 'home');
+  bigPen.awake(document.body.dataset.view === 'home' && where() === 'home');
 }).catch(() => { $('pen3d').hidden = true; });
 let resized;
 addEventListener('resize', () => {
@@ -965,4 +1004,4 @@ addEventListener('resize', () => {
   }, 250);
 });
 let resizeAt = innerWidth;
-count();
+setupPlaces(leaveBill);
