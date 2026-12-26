@@ -208,8 +208,8 @@ npm run live              # calls the Sarvam products for real
 
 ## Documentation
 
-[Demo script](docs/demo.md) · [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
+ [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
 
 <sub>The pen is modelled in [three.js](https://github.com/mrdoob/three.js). Red Pen also uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [PDF.js](https://github.com/mozilla/pdf.js) and [ExchangeRate-API](https://www.exchangerate-api.com). Sample bills and companies are made up.</sub>
 
-<p align="center">Built with care by <a href="https://github.com/ShambhaviCode">Shambhavi</a> for the Sarvam Year-End Hackathon 2026</p>
+<p align="center">Built by <a href="https://github.com/ShambhaviCode">Shambhavi</a> for the Sarvam Year-End Hackathon 2026</p>
