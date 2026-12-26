@@ -54,7 +54,7 @@ async function readText(pasted) {
   const messages = [{ role: 'user', content: `${PROMPT}\n\nThe bill:\n"""\n${pasted}\n"""` }];
   const first = await ask({ model: 'sarvam-105b', schema: BILL, quick: true, messages }).catch((err) => err);
   if (first.items?.length) return fill(first, pasted);
-  console.error('read', 'sarvam-105b', first instanceof Error ? first.message : 'found no items');
+  console.error('read', 'sarvam-105b', first instanceof Error ? first.name : 'no items');
   return fill(await ask({ model: 'gemma4', json: true, messages }), pasted);
 }
 
@@ -93,11 +93,16 @@ function fill(bill, pasted) {
   return bill;
 }
 
+/** A digit, or a number the way people say it. */
+const PRICED = /\p{N}|[₹$£€¥]|\b(?:hundred|thousand|lakh|rupees?|rs|dollars?|pounds?|euros?)\b|सौ|हज़ार|हजार|रुप|நூறு|ஆயிரம்|ரூபா|వంద|వేల|రూపా|শ|হাজার|টাকা/iu;
+
 export const POST = route(async (request) => {
   const input = await body(request, 4_200_000);
   const pasted = text(input.text, 9000);
   if (!pasted && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.image || '')) throw new AppError(400, 'Use a screenshot, photo or PDF of the bill.');
   const bill = pasted ? await readText(pasted) : await ask({ model: 'gemma4', json: true, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: input.image } }] }] });
+  // Small talk is not a bill: there has to be a price in it.
+  if (!bill.items.some((i) => i.amount > 0) || (pasted && !PRICED.test(pasted))) bill.items = [];
   if (!bill.items.length) throw new AppError(422, pasted ? 'No bill found in that text. Paste the part with the items and prices.' : 'No bill found in that image. Make sure the items, fees and total are all visible.');
 
   if (bill.charges.length) {
