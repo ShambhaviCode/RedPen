@@ -25,15 +25,16 @@ export const POST = route(async (request) => {
   if ((who.match(/\p{L}/gu) || []).length < 2) throw new AppError(400, 'Type what you do, such as nurse, farmer or driver.');
   const key = who.toLowerCase();
   if (kept.has(key)) return { questions: kept.get(key) };
+  const written = (list) => list.filter((q) => q.written).length;
   let questions = [];
-  // Now and then a situation breaks a rule and is left out. Asking once more usually fills the gap.
-  for (let tries = 0; tries < 2 && questions.length < 4; tries++) {
+  // Now and then a situation breaks a rule and a plain one takes its place. Asking once more usually brings a good one.
+  for (let tries = 0; tries < 2 && written(questions) < 4; tries++) {
     const data = parseJson(await chat({ model: 'sarvam-105b', quick: true, schema: SHAPE, temperature: 0.4 + tries * 0.3, maxTokens: 700, messages: [{ role: 'system', content: RULES }, { role: 'user', content: `What they do: ${who}` }] }));
     if (data?.real === false) throw new AppError(422, 'I didn’t get that one. Try a job or a role, such as nurse, farmer or student.');
     const good = dress(data);
-    if (good.length > questions.length) questions = good;
+    if (written(good) >= written(questions)) questions = good;
   }
-  if (questions.length < 2) throw new AppError(502, 'The questions didn’t come through. Pick one from the list, or try again.');
+  if (written(questions) < 2) throw new AppError(502, 'The questions didn’t come through. Pick one from the list, or try again.');
   if (kept.size > 500) kept.clear();
   kept.set(key, questions);
   return { questions };
