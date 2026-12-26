@@ -901,7 +901,7 @@ $('openSpike').onclick = () => { openSpike(); const total = savedWords(); if (to
 $('photoClip').onclick = () => $('photoView').showModal();
 const openSample = (id) => start({ id: `sample-${id}`, sample: id, bill: structuredClone(SAMPLES[id].bill) });
 $('shootLast').onclick = () => $('shoot').click();
-const tale = story($('story'), { open: openSample, add: () => $('shoot').click() });
+story($('story'), { open: openSample, add: () => $('shoot').click() });
 for (const b of document.querySelectorAll('.quick button')) b.onclick = () => $(b.dataset.for).click();
 $('openSubs').onclick = () => { openSubs(true); };
 const place = worldPicker((what) => {
@@ -946,10 +946,9 @@ $('shutter').addEventListener('scroll', () => {
   document.body.classList.toggle('downward', by > 0);
   wasAt = at;
 }, { passive: true });
-mountPen($('shutter'), $('pen3d'), $('inkLayer'), () => $('shutter').querySelector('.ring')).then((pen) => {
+mountPen($('shutter'), $('pen3d'), () => $('shutter').querySelector('.ring')).then((pen) => {
   bigPen = pen;
   bigPen.awake(document.body.dataset.view === 'home');
-  tale.use(pen);
 }).catch(() => { $('pen3d').hidden = true; });
 let resized;
 addEventListener('resize', () => {

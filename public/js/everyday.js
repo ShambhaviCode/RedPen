@@ -39,7 +39,7 @@ export function everyday(open, add) {
     }),
     card(h('div', { class: 'pp-yours' }, h('i', {}, '+')), { onclick: add }, 'Yours', 'Any country', 'Rent, repairs, school, gym or courier. Add a photo and see.'),
   );
-  // Each ring is drawn when its paper comes into view.
+  // The dials and bars move when they come into view.
   const eye = new IntersectionObserver((seen) => seen.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('seen'); eye.unobserve(e.target); } }), { root: $('shutter'), threshold: 0.45 });
   [...tools.children, ...bills.children].forEach((li, i) => { li.style.setProperty('--turn', `${[-1.4, 2, 1.2, -1.8, -2.2, 1.6, -1, 2.4, 1.2, -1.8, 2, -1.3, 1.5, -2, 0][i]}deg`); eye.observe(li); });
 }
