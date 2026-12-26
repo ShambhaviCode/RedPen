@@ -84,3 +84,10 @@ test('the family trip on the front page adds up', () => {
   assert.deepEqual(flags.map((f) => f.amount), [2500, 1800, 1400, 1196]);
   assert.equal(Math.round((bill.total - toAsk(flags) - taxOnTop(flags)) * 100) / 100, 37590);
 });
+test('every consumer rule names its source, links to it and says when it was last read', async () => {
+  const { sources } = await import('../public/js/check.js');
+  for (const { rule, url } of sources()) { assert.ok(rule.length > 5); assert.equal(new URL(url).protocol, 'https:'); }
+  const { flags } = check(SAMPLES.dinner.bill);
+  assert.match(flags.find((f) => f.rule).checked, /^\d+ \w+ \d{4}$/);
+  assert.ok(flags.filter((f) => !f.rule).every((f) => !f.checked));
+});

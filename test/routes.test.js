@@ -42,6 +42,19 @@ test('a shop name or total the model skipped is found in the text', async () => 
   const [, { bill }] = await run('read', { text: 'Tiffin Rocket, order 24 Dec 2026\nMango sorbet 158\nSubtotal 158. Total INR 171.50\nskipped some' });
   assert.deepEqual([bill.shop, bill.total], ['Tiffin Rocket', 171.5]);
 });
+test('small talk is not turned into a bill', async () => {
+  for (const text of ['hello how are you my friend today', 'आप कैसे हैं']) assert.equal((await run('read', { text }))[0], 422, text);
+  assert.equal((await run('read', { text: 'Khichdi two hundred rupees and tea forty rupees' }))[0], 200); // said out loud, so no digits
+});
+test('a money sum in the chat is done in code, whatever the model says', async () => {
+  const say = async (text, extra = {}) => (await run('chat', { mode: 'pen', language: 'en', notes: '', currency: 'INR', turns: [{ who: 'you', text }], ...extra }))[1];
+  const emi = await say('What is the EMI on 5 lakh at 10% for 3 years?');
+  assert.match(emi.reply, /₹16,133\.59 a month/);
+  assert.deepEqual(emi.rows[0], ['Loan', '₹5,00,000.00']);
+  assert.equal((await say('What is the EMI on 5 lakh for 3 years?')).reply, 'What is the interest rate for a year?');
+  assert.equal((await say('EMI on 5 lakh, 3 years, invented rate')).rows, undefined); // the fake model adds a rate nobody gave
+  assert.equal((await say('How much did I spend on 2 cab rides?')).rows, undefined);
+});
 test('a spoken line loses any label the model put in front', async () => {
   const { tidy } = await import('../lib/script.js');
   assert.equal(tidy('To speak: Well, look at that.'), 'Well, look at that.');
