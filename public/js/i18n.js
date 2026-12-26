@@ -3,7 +3,8 @@ import { api, env, store, toast } from './kit.js';
 import { isRtl } from './world.js';
 
 // Never touched: bills, names, amounts, and anything already written in the person's language.
-const SKIP = '[data-raw],.paper,.flags b,.flags p:not(.step),.flags a,.flags .src,blockquote,q,select,option,script,style,textarea,.logo,.person,.shares b,.who span,.who button,.num,.sum,.amt,.no,.chat-log,.slip b,svg';
+const SKIP = '[data-raw],.paper,.flags b,.flags p:not(.step),.flags a,.flags .src,blockquote,q,select,option,script,style,.logo,.person,.shares b,.who span,.who button,.num,.sum,.amt,.no,.chat-log,.slip b,svg';
+const TYPED = `${SKIP},textarea`; // what someone typed stays as it is, but the hint in an empty box is translated
 const AMOUNT = /(?:\b[A-Z]{1,3}[$¥]\s?|[₹$£€¥₩]\s?|\b[A-Z]{3}\s)?-?\d[\d.,]*%?/g;
 const original = new WeakMap(), nodes = new Set();
 let words = {}, timer = 0, lang = 'en';
@@ -29,9 +30,9 @@ function collect(root) {
     if (was === undefined || (text !== was && text !== show(was))) original.set(n, text);
     nodes.add(n);
   };
-  if (root.nodeType === 3) return void (root.parentElement && !root.parentElement.closest(SKIP) && seen(root));
+  if (root.nodeType === 3) return void (root.parentElement && !root.parentElement.closest(TYPED) && seen(root));
   if (root.nodeType !== 1 || root.closest(SKIP)) return;
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => (n.nodeType === 1 && n.matches(SKIP) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (n) => ((n.nodeType === 1 ? n.matches(SKIP) : n.parentElement?.tagName === 'TEXTAREA') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
   for (let n = walk.currentNode; n; n = walk.nextNode()) if (n.nodeType === 3 || (n.placeholder && /INPUT|TEXTAREA/.test(n.tagName))) seen(n);
 }
 const show = (text) => { const { key, parts } = split(text), line = lang === 'en' ? null : words[key]; return line ? text.match(/^\s*/)[0] + fill(line, parts) + text.match(/\s*$/)[0] : text; };
@@ -86,7 +87,7 @@ export function setLanguage(next) {
 new MutationObserver((list) => {
   let fresh = false;
   for (const m of list) {
-    if (m.type === 'characterData') { const n = m.target; if (n.parentElement?.closest(SKIP) || n.data === show(original.get(n) ?? '\0')) continue; collect(n); fresh = true; }
+    if (m.type === 'characterData') { const n = m.target; if (n.parentElement?.closest(TYPED) || n.data === show(original.get(n) ?? '\0')) continue; collect(n); fresh = true; }
     for (const n of m.addedNodes) { collect(n); fresh = true; }
   }
   if (!fresh) return;
