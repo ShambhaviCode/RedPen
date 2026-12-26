@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://red-pen-chi.vercel.app/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A red pen has gone through a flight booking and written the right total by hand">
+<meta property="og:image:alt" content="A red pen has circled four charges on a flight booking">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b3a2f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b3a2f'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='8' fill='none' stroke='%23ff5166' stroke-width='3' transform='rotate(-14 16 16)'/%3E%3C/svg%3E">
@@ -79,8 +79,8 @@
   <div class="painted">
     <div class="hero">
     <h1 data-raw>Pay for <br class="slim">what <br class="wide">you <br class="slim"><span class="ring">chose.<svg viewBox="0 0 300 170" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M236 26C176 2 62 8 24 56c-34 44 6 92 108 98 98 6 160-26 156-74C284 34 196 10 112 20"/></svg></span></h1>
-    <p class="lead">Spend smarter and save more. Plan your payday, check bills, set monthly limits and put renewals in your calendar.</p>
-    <div class="switch stage" id="stage" role="group" aria-label="Have you paid?"><button type="button" data-stage="before" aria-pressed="true">Not paid yet</button><button type="button" data-stage="paid" aria-pressed="false">Already paid</button></div>
+    <p class="lead">Take a photo of any bill. Red Pen finds charges you never agreed to and helps you get your money back.</p>
+    <div class="switch stage" id="stage" role="group" aria-label="Have you paid it?"><button type="button" data-stage="before" aria-pressed="true">Not paid yet</button><button type="button" data-stage="paid" aria-pressed="false">Already paid</button></div>
     <p class="rival-note" id="rivalNote" hidden></p>
     <div class="row-buttons">
       <button class="plate big add" id="shoot"><svg class="slip-pic" viewBox="0 0 32 44" aria-hidden="true"><path d="M2 1.500h28v40l-3.500-2.700-3.500 2.700-3.500-2.700-3.500 2.700-3.500-2.700-3.500 2.700-3.500-2.700L2 41.500z" fill="#fff" stroke="#10251f" stroke-width="1.500" stroke-linejoin="round"/><path d="M7 10h9M7 17h7M7 24h9M22 10h3M22 17h3M22 24h3" stroke="#10251f" stroke-width="1.500" stroke-linecap="round"/><ellipse cx="16" cy="17.200" rx="12.500" ry="4.800" fill="none" stroke="#c4122f" stroke-width="1.800" transform="rotate(-4 16 17)"/></svg><span><b>Add a bill</b> <small>Photo, screenshot or PDF</small></span></button>
@@ -91,15 +91,15 @@
     </div>
     <section class="story wide-band" id="story" aria-labelledby="storyTitle"></section>
     <section class="bills tools wide-band" id="tools" aria-labelledby="toolsTitle">
-      <header><h2 id="toolsTitle">Save every month</h2><p>One good catch is nice. These four keep it going, and your numbers stay on this device.</p></header>
+      <header><h2 id="toolsTitle">Save every month</h2><p>Four small tools. Your numbers stay on this device.</p></header>
       <ul id="toolList"></ul>
     </section>
     <section class="bills wide-band" id="bills" aria-labelledby="everydayTitle">
-      <header><h2 id="everydayTitle">Where bills hide money</h2><p>These are made-up bills with real tricks. Open one and watch it being checked.</p></header>
+      <header><h2 id="everydayTitle">Where bills hide money</h2><p>Made-up bills with real tricks. Open one and see what Red Pen finds.</p></header>
       <ul id="everyday"></ul>
     </section>
     <section class="how" aria-labelledby="howTitle">
-      <h2 id="howTitle">What happens to your bill</h2>
+      <h2 id="howTitle">How it works inside</h2>
       <ol class="steps">
         <li><b>Reads it</b><p>A photo, PDF, pasted text or your voice becomes a list of items, fees and taxes.</p><small data-raw>Token Factory, Document AI, Saaras</small></li>
         <li><b>Recalculates it</b><p>Quantity times price, percentages, tax on wrong amounts, repeated lines, the price printed on the pack. This is plain code, so the sums are never an AI’s guess.</p><small>Plain code</small></li>
@@ -115,7 +115,6 @@
       <small>Free, with nothing to install and no account.</small>
     </section>
   </div>
-  <svg class="ink" id="inkLayer" aria-hidden="true"></svg>
   <div class="pen3d" id="pen3d" aria-hidden="true"><img src="pen/shadow.webp" alt=""><canvas></canvas></div>
 </section>
 
