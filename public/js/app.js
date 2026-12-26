@@ -4,7 +4,6 @@ import { SAMPLES } from './samples.js';
 import { mark, clear, stop } from './pen.js';
 import { rosette } from './rosette.js';
 import { mountPen } from './bigpen.js';
-import { story } from './story.js';
 import { openSubs, renewalsSoon, subscriptions } from './subs.js';
 import { subTotals } from './subsmaths.js';
 import { everyday } from './everyday.js';
@@ -903,7 +902,6 @@ $('openSpike').onclick = () => { openSpike(); const total = savedWords(); if (to
 $('photoClip').onclick = () => $('photoView').showModal();
 const openSample = (id) => start({ id: `sample-${id}`, sample: id, bill: structuredClone(SAMPLES[id].bill) });
 $('shootLast').onclick = () => $('shoot').click();
-story($('story'), { open: openSample, add: () => $('shoot').click() });
 setupPlay({ add: () => $('shoot').click(), practice: () => openTalk('practice') });
 for (const b of document.querySelectorAll('.quick button')) b.onclick = () => (b.dataset.for === 'play' ? $('play').scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth' }) : $(b.dataset.for).click());
 $('openSubs').onclick = () => { openSubs(true); };
