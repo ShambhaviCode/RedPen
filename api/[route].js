@@ -11,6 +11,7 @@ import * as mcp from '../routes/mcp.js';
 import * as payday from '../routes/payday.js';
 import * as pdf from '../routes/pdf.js';
 import * as plan from '../routes/plan.js';
+import * as quiz from '../routes/quiz.js';
 import * as rate from '../routes/rate.js';
 import * as read from '../routes/read.js';
 import * as say from '../routes/say.js';
@@ -21,7 +22,7 @@ import * as verdict from '../routes/verdict.js';
 import * as voicenote from '../routes/voicenote.js';
 import * as words from '../routes/words.js';
 
-const routes = { ask, call, chat, dictate, dub, health, hear, hello, mcp, payday, pdf, plan, rate, read, say, speak, subs, ui, verdict, voicenote, words };
+const routes = { ask, call, chat, dictate, dub, health, hear, hello, mcp, payday, pdf, plan, quiz, rate, read, say, speak, subs, ui, verdict, voicenote, words };
 
 async function serve(request) {
   const name = new URL(request.url).pathname.split('/')[2];
