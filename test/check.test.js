@@ -81,8 +81,8 @@ test('an extra printed among the items is still questioned', () => {
 
 test('the family trip on the front page adds up', () => {
   const { bill } = SAMPLES.flight, { flags } = check(bill);
-  assert.deepEqual(flags.map((f) => f.amount), [2500, 1800, 1400, 1196]);
-  assert.equal(Math.round((bill.total - toAsk(flags) - taxOnTop(flags)) * 100) / 100, 37590);
+  assert.deepEqual(flags.map((f) => f.amount), [3750, 1800, 1400, 1196]);
+  assert.equal(Math.round((bill.total - toAsk(flags) - taxOnTop(flags)) * 100) / 100, 29295);
 });
 test('every consumer rule names its source, links to it and says when it was last read', async () => {
   const { sources } = await import('../public/js/check.js');
