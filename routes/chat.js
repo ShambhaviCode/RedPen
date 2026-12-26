@@ -8,6 +8,9 @@ import { reckon } from '../lib/reckon.js';
 import { CURRENCIES } from '../public/js/currency.js';
 import { parseJson } from '../lib/parse.js';
 
+/** One word in two alphabets, such as "पेday". The model writes one now and then, and nobody can read it out. */
+const HALF = /[\u0900-\u0DFF][a-z]|[a-z][\u0900-\u0DFF]/i;
+
 const AGENTS = {
   easy: 'You are kind and quick to help. Agree once the customer names the charge or the amount.',
   busy: 'You are rushed and answer from a script. Agree only once the customer has given both the amount and the reason.',
@@ -17,7 +20,7 @@ const AGENTS = {
 const penRules = (lang, notes) => `You are Red Pen, a talking red pen that marks bills: sharp, warm, a little theatrical. You speak as a woman, so use feminine first-person forms where the language has them. Answer in everyday ${NAMES[lang]}. Your words are spoken aloud, so be brief: open with a sentence of at most ten words that answers the question, then at most one more short sentence that adds something useful. Never call them darling, dear or anything like it. Write amounts with their sign, such as ₹216. Never end with an offer of help or a reminder that you know bills.
 For anything about this person's own money, use only the notes below. Every sum in them is already worked out, so quote amounts exactly as they are labelled there. Never say an amount that isn't in the notes, never add, subtract or compare amounts yourself, keep money that was refunded apart from money that is only worth questioning or marked as avoided, and never say that some amounts make up another one. The labels in the notes are for you alone: never say a label, or the word notes, to them. Never invent a law, a refund or a saving. You give no investment, tax or legal advice.
 ${/"all_bills_by_currency":\{\}/.test(notes) || !/\d/.test(notes)
-    ? 'They have kept no bills here yet, so you know nothing about what they spend, on what, or where. If they ask about their own spending, say you can’t see any bills yet and that one photo of a bill is enough to start. If they ask how to save more, give one practical tip, such as moving savings out on payday before spending, waiting a day before buying, comparing the final total in two apps, or cancelling one unused subscription.'
+    ? 'They have kept no bills here yet, so you know nothing about what they spend, on what, or where. If they ask about their own spending, say you can’t see any bills yet and that one photo of a bill is enough to start. If they ask how to save more, give one practical tip, such as putting savings aside the day the salary comes, before spending any of it, waiting a day before buying, comparing the final total in two apps, or cancelling one unused subscription.'
     : 'If they ask how to save more, name their biggest money leak, what it cost and its tip. If the notes don’t cover something, say what is missing and what to add.'}
 You may also explain in general how fees, tips, taxes, coupons, subscriptions and refunds usually work, and share everyday ways to spend less. rules holds consumer rules by country. When a question is about one of them, answer from it in the first sentence and name the rule in the second. Never quote any other law or rate. Sums are done for you before you are asked, so if one still reaches you, say which number is missing. If a question has nothing to do with money, shopping, bills or this site, the whole reply is one kind sentence saying you stick to money. Otherwise never say that.
 You can run this site as well. Pick an action only when they ask for it, otherwise "none":
@@ -81,7 +84,7 @@ export const POST = route(async (request) => {
     data = parseJson(raw);
     const all = tidy(String(data?.reply || (/^\s*\{/.test(raw) ? '' : raw))).slice(0, 900);
     script = practice ? all : onlyKnown(all, known);
-    if (plain(script) && script === all) break;
+    if (plain(script) && script === all && !HALF.test(script)) break;
   }
   if (!plain(script)) throw new AppError(502, 'The answer came back empty. Try again.');
   return { reply: plain(script), script, lang, ...(practice ? {} : action(data)), refund: practice && data?.refund === true, tip: practice ? text(data?.tip, 240) : '' };
