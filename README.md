@@ -29,15 +29,13 @@
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Node 20.12 or later" src="https://img.shields.io/badge/Node-20.12+-5FA04E?logo=nodedotjs&logoColor=white" />
   <img alt="Nothing to install" src="https://img.shields.io/badge/packages_to_install-0-0B3A2F" />
-  <img alt="114 tests passing" src="https://img.shields.io/badge/tests-114_passing-0B3A2F" />
+  <img alt="122 tests passing" src="https://img.shields.io/badge/tests-122_passing-0B3A2F" />
   <img alt="Runs on Vercel" src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" />
 </p>
 
 <p align="center">
-  <a href="https://red-pen-chi.vercel.app"><img src="docs/story.jpg" alt="The front page: a red pen has gone through a flight booking, torn three charges off and written the right total by hand" /></a>
+  <a href="https://red-pen-chi.vercel.app"><img src="docs/home.jpg" alt="The front page: Pay for what you chose. A red pen on green banknote engraving, with a button to add a bill" /></a>
 </p>
-
-<p align="center"><b>Scroll the front page and the pen checks a booking in front of you. Press “Hear this story” and it tells you, in eleven languages.</b></p>
 
 <p align="center">
   <img src="docs/showcase.jpg" alt="Red Pen on a phone: the front page, a payday plan, a flight booking with four charges circled, the calculator, and what subscriptions cost" />
@@ -56,6 +54,23 @@ Getting the money back is worse. You have to find the mistake, know what to say,
 A family of four books flights to Goa. The bill says **₹44,830.80**. It should say **₹37,590.00**. Red Pen finds the ₹7,240.80, shows you why, and gets it off the bill.
 
 ![Bills drawn as the things they are: a boarding pass, a cab receipt, a hospital bill, a phone bill, a cart, till rolls and a hotel folio, each with one line circled](docs/bills.jpg)
+
+### A banknote that is only yours
+
+How responsible are you with money? Eight situations from your own life decide. Pick school, college, a job, a business, daily work, home or retirement, or type any work and Sarvam 105B writes situations from it. The answers and reasons are always fixed ones, so the marking never depends on a model.
+
+![A personal banknote worth 14, with an engraved medallion, a foil strip with seals, a signed promise and a serial number](docs/note.jpg)
+
+<table>
+  <tr><td width="210"><b>The medallion</b></td><td width="628">Each answer engraves one band. A careful answer gets fine lines, a careless one leaves a gap.</td></tr>
+  <tr><td width="210"><b>The value</b></td><td width="628">Your score out of 16, from spending, saving, borrowing and staying safe from scams.</td></tr>
+  <tr><td width="210"><b>The promise</b></td><td width="628">Every banknote carries one. You choose a money habit and sign it with your finger.</td></tr>
+  <tr><td width="210"><b>The serial number</b></td><td width="628">Its last digits count the days you kept your promise.</td></tr>
+  <tr><td width="210"><b>The foil strip</b></td><td width="628">Twelve seals for things you really did, such as checking a bill or getting money back.</td></tr>
+  <tr><td width="210"><b>Spot the overcharge</b></td><td width="628">Three bills against the clock. Strike off what was never ordered, then see the rest under UV light.</td></tr>
+</table>
+
+The note is drawn in code from your answers ([`banknote.js`](public/js/banknote.js)). It stays on your device until you save it as a picture.
 
 ### Save every month
 
@@ -157,7 +172,7 @@ Every model call goes to Sarvam, and every product does real work.
 
 | Product | What it does in Red Pen | Code |
 | --- | --- | --- |
-| **Sarvam 105B** | Reads text, writes messages, runs the chat | [`read`](routes/read.js) [`say`](routes/say.js) [`ask`](routes/ask.js) [`chat`](routes/chat.js) [`payday`](routes/payday.js) |
+| **Sarvam 105B** | Reads text, writes messages and test situations, runs the chat | [`read`](routes/read.js) [`say`](routes/say.js) [`ask`](routes/ask.js) [`chat`](routes/chat.js) [`payday`](routes/payday.js) [`quiz`](routes/quiz.js) |
 | **Token Factory** | Reads photos, and writes in languages outside India | [`read`](routes/read.js) [`ui`](routes/ui.js) |
 | **Sarvam Prism** | Decides what each charge really is, with a probability | [`read`](routes/read.js) |
 | **Document AI** | Reads PDF invoices | [`pdf`](routes/pdf.js) |
@@ -200,8 +215,8 @@ flowchart LR
 ## Run it locally
 
 ```bash
-git clone https://github.com/ShambhaviCode/red-pen.git
-cd red-pen
+git clone https://github.com/ShambhaviCode/RedPen.git
+cd RedPen
 cp .env.example .env      # paste your key from https://indus.sarvam.ai/key-management
 npm start                 # http://localhost:3000
 ```
@@ -221,7 +236,7 @@ Import the repository at [vercel.com/new](https://vercel.com/new), leave the bui
 ## Quality
 
 ```bash
-npm test                  # 114 tests
+npm test                  # 122 tests
 npm run live              # calls the Sarvam products for real
 ```
 
