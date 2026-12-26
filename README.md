@@ -4,10 +4,10 @@
 
 <h1 align="center">Red Pen</h1>
 
-<p align="center"><b>Pay for what you chose.</b></p>
+<p align="center"><b>Your money deserves a second look.</b></p>
 
 <p align="center">
-  Spend smarter and save more. Plan your payday, check bills, set monthly limits and put renewals in your calendar.<br/>
+  Check bills, understand charges and make smarter money decisions.<br/>
   Built end to end on Sarvam for the <b>Save More Money</b> track.
 </p>
 
@@ -29,19 +29,19 @@
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Node 20.12 or later" src="https://img.shields.io/badge/Node-20.12+-5FA04E?logo=nodedotjs&logoColor=white" />
   <img alt="Nothing to install" src="https://img.shields.io/badge/packages_to_install-0-0B3A2F" />
-  <img alt="122 tests passing" src="https://img.shields.io/badge/tests-122_passing-0B3A2F" />
+  <img alt="148 tests passing" src="https://img.shields.io/badge/tests-148_passing-0B3A2F" />
   <img alt="Runs on Vercel" src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" />
 </p>
 
 <p align="center">
-  <a href="https://red-pen-chi.vercel.app"><img src="docs/home.jpg" alt="The front page: Pay for what you chose. A red pen on green banknote engraving, with a button to add a bill" /></a>
+  <a href="https://red-pen-chi.vercel.app"><img src="docs/home.jpg" alt="The front page: Your money deserves a second look. One box to ask a question, paste a bill or add a photo, with a red pen beside it" /></a>
 </p>
 
 <p align="center">
-  <img src="docs/showcase.jpg" alt="Red Pen on a phone: the front page, a payday plan, a flight booking with four charges circled, the calculator, and what subscriptions cost" />
+  <img src="docs/showcase.jpg" alt="Red Pen on a phone: the front page, a sum worked out in the chat, a finding with what was charged and what it should be, the activity page, and wait a day" />
 </p>
 
-> Red Pen helps you ask the right questions about a bill. It isn't legal advice, and it never moves your money.
+> Red Pen helps you ask the right questions about a bill. It isn't a bank, a lawyer or a financial adviser, and it can't see or move your money.
 
 ## The problem
 
@@ -54,6 +54,52 @@ Getting the money back is worse. You have to find the mistake, know what to say,
 A family of four books flights to Goa. The bill says **₹44,830.80**. It should say **₹37,590.00**. Red Pen finds the ₹7,240.80, shows you why, and gets it off the bill.
 
 ![Bills drawn as the things they are: a boarding pass, a cab receipt, a hospital bill, a phone bill, a cart, till rolls and a hotel folio, each with one line circled](docs/bills.jpg)
+
+### One box for everything
+
+Type a question, paste a bill, speak, or add a photo. Plain code decides where it goes, so "hello" is never read as a bill and a sum is never guessed.
+
+> **You:** What is the EMI on 5 lakh at 10% for 3 years?<br/>
+> **Red Pen:** You'd pay about ₹16,133.59 a month. Over 3 years, that is ₹80,809.37 in interest.
+
+Sarvam 105B only picks out the numbers you said. [`figure.js`](public/js/figure.js) does the sum and shows every step. If a number is missing, it asks for it.
+
+### Findings you can check yourself
+
+<table>
+  <tr><td width="210"><b>Three kinds</b></td><td width="628">A wrong sum, a charge worth questioning, or something good to know. A question is never called an error.</td></tr>
+  <tr><td width="210"><b>Side by side</b></td><td width="628">What was charged, what it should be, and the difference. If only you can know, it says so.</td></tr>
+  <tr><td width="210"><b>The evidence</b></td><td width="628">The line on the bill, how sure it is, the rule with its source, and the day that source was last read.</td></tr>
+  <tr><td width="210"><b>The next step</b></td><td width="628">What to untick before you pay. A message or a formal complaint letter if you already did.</td></tr>
+  <tr><td width="210"><b>What it couldn't check</b></td><td width="628">Always listed, also when nothing was found.</td></tr>
+</table>
+
+### Savings that are real
+
+Most money apps add everything up into one happy number. Red Pen keeps five apart, and never adds them together.
+
+| | Counts when |
+| --- | --- |
+| **Worth questioning** | It was found on a bill. Nobody has agreed to change it yet. |
+| **Asked for, not here yet** | You asked for it back and are waiting. |
+| **Marked as avoided** | You said it was taken off before you paid. |
+| **Confirmed as avoided** | Your bank message shows the lower amount. |
+| **Refunded** | You said the money arrived. |
+
+Your savings goal only moves when you put money aside, and not buying something is never counted as saving.
+
+### Plan the month
+
+<table>
+  <tr><td width="210"><b>Payday plan</b></td><td width="628">Savings first, then costly debt, then a buffer. Each step has a date.</td></tr>
+  <tr><td width="210"><b>Subscriptions</b></td><td width="628">The yearly cost, a cancel message, and a reminder before each renewal. You decide what you use.</td></tr>
+  <tr><td width="210"><b>Monthly limit</b></td><td width="628">What's left, when it resets, and a word at 80%.</td></tr>
+  <tr><td width="210"><b>Wait a day</b></td><td width="628">Put an unplanned buy on hold, pick a day to decide, and look back at what you chose.</td></tr>
+  <tr><td width="210"><b>Savings goal</b></td><td width="628">A target, a date, and what you need to put aside each month.</td></tr>
+  <tr><td width="210"><b>Compare</b></td><td width="628">The same order on two apps with every fee, or two pack sizes of the same thing.</td></tr>
+  <tr><td width="210"><b>Practise the call</b></td><td width="628">Asha, a support agent, says no until you give her a good reason.</td></tr>
+  <tr><td width="210"><b>Your language</b></td><td width="628">97 languages and 167 currencies, each with its own number format.</td></tr>
+</table>
 
 ### A banknote that is only yours
 
@@ -72,71 +118,35 @@ How responsible are you with money? Eight situations from your own life decide. 
 
 The note is drawn in code from your answers ([`banknote.js`](public/js/banknote.js)). It stays on your device until you save it as a picture.
 
-### Save every month
-
-<table>
-  <tr><td width="210"><b>Payday plan</b></td><td width="628">Savings first, then costly debt, then a buffer. Each step has a date.</td></tr>
-  <tr><td width="210"><b>Wait a day</b></td><td width="628">A 24-hour pause before an unplanned buy, and a total of what you skipped.</td></tr>
-  <tr><td width="210"><b>Subscriptions</b></td><td width="628">The yearly cost, a cancel message, and a reminder before each renewal.</td></tr>
-  <tr><td width="210"><b>Monthly limit</b></td><td width="628">One amount for the month, and a warning at 80%.</td></tr>
-  <tr><td width="210"><b>Calculator</b></td><td width="628">Everyday sums, tax, the real size of a discount and the true cost of an EMI.</td></tr>
-  <tr><td width="210"><b>Savings goal</b></td><td width="628">Pick a goal, then move what you saved to your own account with a QR code.</td></tr>
-</table>
-
-### Check a bill
-
-<table>
-  <tr><td width="210"><b>Add it any way</b></td><td width="628">A photo, screenshot, PDF, pasted text or your voice. Up to 20 at once.</td></tr>
-  <tr><td width="210"><b>See what's wrong</b></td><td width="628">Wrong sums, double charges and extras you never chose, with reasons.</td></tr>
-  <tr><td width="210"><b>Take it off</b></td><td width="628">Not paid yet? Tick a charge, and it tears out of the bill.</td></tr>
-  <tr><td width="210"><b>Compare</b></td><td width="628">The same order on two apps, with every fee included.</td></tr>
-  <tr><td width="210"><b>Get it back</b></td><td width="628">Already paid? Send a ready message, or a voice note in your own voice.</td></tr>
-  <tr><td width="210"><b>Practise the call</b></td><td width="628">Asha, a support agent, says no until you give her a good reason.</td></tr>
-</table>
-
-### Let it help
-
-<table>
-  <tr><td width="210"><b>Plan for next month</b></td><td width="628">A Cowork agent picks the three things to do first.</td></tr>
-  <tr><td width="210"><b>Weekly email check</b></td><td width="628">A Cowork agent goes through your order emails every Monday.</td></tr>
-  <tr><td width="210"><b>A pen that talks</b></td><td width="628">It reads bills aloud, answers questions and runs the site when you ask.</td></tr>
-  <tr><td width="210"><b>Your language</b></td><td width="628">97 languages and 167 currencies, each with its own number format.</td></tr>
-</table>
-
 ## Screens
 
 <table>
   <tr>
-    <td align="center"><img src="docs/phone-payday.jpg" width="250" alt="A payday plan that moves 17,000 rupees first" /><br/><sub><b>Payday plan</b><br/>Savings go first</sub></td>
-    <td align="center"><img src="docs/phone-circled.jpg" width="250" alt="A flight booking with four charges circled in red" /><br/><sub><b>Check a bill</b><br/>Four charges circled</sub></td>
-    <td align="center"><img src="docs/phone-fixed.jpg" width="250" alt="The total drops from 44,830.80 to 37,590 rupees" /><br/><sub><b>Take it off</b><br/>₹7,240.80 less to pay</sub></td>
+    <td align="center"><img src="docs/phone-home.jpg" width="250" alt="The front page on a phone" /><br/><sub><b>Home</b><br/>One box for everything</sub></td>
+    <td align="center"><img src="docs/phone-sum.jpg" width="250" alt="An EMI worked out in the chat, with every step" /><br/><sub><b>Ask</b><br/>Sums worked out in code</sub></td>
+    <td align="center"><img src="docs/phone-finding.jpg" width="250" alt="A finding: charged 7,500, should be 5,000, difference 2,500 rupees" /><br/><sub><b>A finding</b><br/>Charged, should be, difference</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/phone-wait.jpg" width="250" alt="Things waiting 24 hours before they are bought" /><br/><sub><b>Wait a day</b><br/>Then decide</sub></td>
-    <td align="center"><img src="docs/phone-subs.jpg" width="250" alt="Subscriptions with their yearly cost" /><br/><sub><b>Subscriptions</b><br/>Keep or cut</sub></td>
-    <td align="center"><img src="docs/phone-message.jpg" width="250" alt="A message to send to support" /><br/><sub><b>Get it back</b><br/>The message, ready</sub></td>
+    <td align="center"><img src="docs/phone-letter.jpg" width="250" alt="A formal complaint letter, ready to fill in" /><br/><sub><b>Complaint letter</b><br/>Only what the bill shows</sub></td>
+    <td align="center"><img src="docs/phone-activity.jpg" width="250" alt="The activity page keeps five kinds of money apart" /><br/><sub><b>Activity</b><br/>Five amounts, never added up</sub></td>
+    <td align="center"><img src="docs/phone-wait.jpg" width="250" alt="Things waiting for a day to decide" /><br/><sub><b>Wait a day</b><br/>Then decide</sub></td>
   </tr>
 </table>
 
 <details>
-<summary><b>See nine more screens</b></summary>
+<summary><b>See six more screens</b></summary>
 <br/>
 
 <table>
   <tr>
+    <td align="center"><img src="docs/phone-payday.jpg" width="250" alt="A payday plan that moves 17,000 rupees first" /><br/><sub><b>Payday plan</b><br/>Savings go first</sub></td>
     <td align="center"><img src="docs/phone-road.jpg" width="250" alt="Dates for clearing a debt and filling a buffer" /><br/><sub><b>Dates</b><br/>Debt first, then a buffer</sub></td>
-    <td align="center"><img src="docs/phone-plan.jpg" width="250" alt="A plan for next month with three steps" /><br/><sub><b>Monthly plan</b><br/>Three things to do first</sub></td>
-    <td align="center"><img src="docs/phone-compare.jpg" width="250" alt="The same trip on two sites, one 1,680 rupees cheaper" /><br/><sub><b>Compare</b><br/>Same trip, two sites</sub></td>
+    <td align="center"><img src="docs/phone-subs.jpg" width="250" alt="Subscriptions with their yearly cost" /><br/><sub><b>Subscriptions</b><br/>Keep or cut</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/phone-compare.jpg" width="250" alt="Two pack sizes compared by price for 100 grams" /><br/><sub><b>Compare</b><br/>Two carts, or two packs</sub></td>
     <td align="center"><img src="docs/phone-practice.jpg" width="250" alt="Practising a refund call" /><br/><sub><b>Practise</b><br/>Call Asha first</sub></td>
-    <td align="center"><img src="docs/phone-calc.jpg" width="250" alt="A calculator with a paper tape" /><br/><sub><b>Calculator</b><br/>With a paper tape</sub></td>
-    <td align="center"><img src="docs/phone-discount.jpg" width="250" alt="A 20 percent and a 10 percent offer come to 28 percent" /><br/><sub><b>Real discount</b><br/>20% + 10% is 28%</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/phone-home.jpg" width="250" alt="The front page" /><br/><sub><b>Home</b><br/>Everything in one place</sub></td>
-    <td align="center"><img src="docs/phone-hindi.jpg" width="250" alt="The front page in Hindi" /><br/><sub><b>Hindi</b><br/>One of 97 languages</sub></td>
-    <td align="center"><img src="docs/phone-emi.jpg" width="250" alt="What an EMI really costs" /><br/><sub><b>EMI</b><br/>What it really costs</sub></td>
+    <td align="center"><img src="docs/phone-data.jpg" width="250" alt="The settings page explains where your data goes" /><br/><sub><b>Your data</b><br/>What goes where</sub></td>
   </tr>
 </table>
 
@@ -158,13 +168,15 @@ The note is drawn in code from your answers ([`banknote.js`](public/js/banknote.
 
 ## Try it in 60 seconds
 
-1. Open **[red-pen-chi.vercel.app](https://red-pen-chi.vercel.app)** and pick **Flight tickets** from the list. The pen circles four charges.
-2. Tick each one off, and watch the total drop by ₹7,240.80.
-3. Tap **Already paid** to get the message for support, then **Practise first → Call Asha**.
-4. Open **Payday plan**, change the numbers, and watch the dates move.
-5. Open **My savings** and tap **Try it with sample bills** to see a Cowork agent plan your month.
-6. Type **"Switch to Tamil"** in the chat bar. The whole site changes language.
+1. Open **[red-pen-chi.vercel.app](https://red-pen-chi.vercel.app)** and ask **"What is the EMI on 5 lakh at 10% for 3 years?"**
+2. Tap **Open a made-up flight booking**. The pen circles four charges, and one is a sum that is provably wrong.
+3. Tick each one off, and watch the total drop by ₹7,240.80.
+4. Tap **Already paid** to get the message for support, a formal complaint, and **Practise first → Call Asha**.
+5. Open **My money**, then **Payday plan**, change the numbers, and watch the dates move.
+6. In the chat, type **"Switch to Tamil"**. The whole site changes language.
 7. Open **Who checked this** on any bill to see which Sarvam product did what, and how long it took.
+
+The full walk-through is in the [demo script](docs/demo.md).
 
 ## How Sarvam is used
 
@@ -184,7 +196,14 @@ Every model call goes to Sarvam, and every product does real work.
 | **Content Studio** | Speaks in your own voice, and dubs their voice notes | [`voicenote`](routes/voicenote.js) [`dub`](routes/dub.js) |
 | **Cowork** | Plans your month, and uses Red Pen as its tool | [`agents`](lib/agents.js) [`plan`](routes/plan.js) [`mcp`](routes/mcp.js) |
 
-**Checked for real, not just mocked:** [`npm run live`](scripts/live.js) calls these products with a real key and writes down what each one answered. Below, Cowork checks the flight booking with the Red Pen tool, and the planner agents that the code made are in the sidebar.
+**What is live, and what is a test**
+
+- **The live site** calls the real products.
+- **Demo mode**, without a key, shows made-up bills and says so.
+- **`npm test`** uses a [stand-in for Sarvam](test/fake-sarvam.js), so it runs anywhere for free. It checks this code, not the models.
+- **[`npm run live`](scripts/live.js)** calls the real products with your key and writes down what each one answered.
+
+Below, Cowork checks the flight booking with the Red Pen tool.
 
 ![Sarvam Cowork using the Red Pen tool on a flight booking. It lists four charges worth 7,240.80 rupees](docs/cowork.jpg)
 
@@ -206,11 +225,27 @@ flowchart LR
   K -->|check_bill| C
 ```
 
-- **Models never do the maths.** Every sum is plain code, in [`check.js`](public/js/check.js), [`money.js`](public/js/money.js), [`paydaymaths.js`](public/js/paydaymaths.js) and [`sums.js`](public/js/sums.js). A step in the plan only shows if its numbers match.
+- **Models never do the maths.** Every sum is plain code, in [`check.js`](public/js/check.js), [`figure.js`](public/js/figure.js), [`ledger.js`](public/js/ledger.js), [`money.js`](public/js/money.js) and [`paydaymaths.js`](public/js/paydaymaths.js). A step in the plan only shows if its numbers match.
 - **It never makes up an amount.** When the chat says a sum that isn't in your own bills, [`honest.js`](lib/honest.js) drops the sentence.
-- **It never makes up a law.** Local rules are a short list with links, for India, the UK, the US, the EU, Mexico and Brazil. Everywhere else it checks the sums and suggests a question to ask.
-- **Private by design.** Bills go to Sarvam to be read, and this app doesn't store them. Your savings, goals and limits stay in your browser. Practice calls may be recorded in the Voice Agents dashboard of whoever runs the app.
+- **It never makes up a law.** Local rules are a short list with links, for India, the UK, the US, the EU, France, Mexico and Brazil. Each one shows the day its source was last read. Everywhere else it checks the sums and suggests a question to ask.
 - **Your voice needs your yes.** You read a consent sentence out loud, and Saaras checks it before anything is made. The recording isn't kept.
+
+## Privacy and limits
+
+| | |
+| --- | --- |
+| **Stays in your browser** | Checked bills, plans, limits, subscriptions, goals and your promise. There is no account and no database. You can download or delete all of it in Settings. |
+| **Goes to Sarvam** | A bill you add, a question you ask, and your voice when you use the microphone. It passes through Red Pen's server on the way. How long Sarvam keeps it is up to Sarvam's own policy. |
+| **Written in the server log** | The time, the address that was called and an error code. Never a bill, a question or a key. |
+| **Practice calls** | May be recorded in the Voice Agents dashboard of whoever runs the app. |
+
+- It can misread a blurry bill. Tap a line to fix it, and every sum is checked again.
+- It can't see the menu, the first price you were shown or what you ordered, so it asks you.
+- It can't tell which subscriptions you use. You mark them.
+- Clearing your browser clears your history. There is no copy anywhere else.
+- Exchange rates come from a daily feed, with their date. Your bank uses its own.
+
+The site sends a strict content security policy, blocks framing, limits calls from one address and only answers its own pages. The headers are in [`vercel.json`](vercel.json).
 
 ## Run it locally
 
@@ -236,13 +271,13 @@ Import the repository at [vercel.com/new](https://vercel.com/new), leave the bui
 ## Quality
 
 ```bash
-npm test                  # 122 tests
+npm test                  # 148 tests
 npm run live              # calls the Sarvam products for real
 ```
 
 ## Documentation
 
-[Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
+[Three-minute demo script](docs/demo.md) · [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
 
 <sub>The pen is modelled in [three.js](https://github.com/mrdoob/three.js). Red Pen also uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [PDF.js](https://github.com/mozilla/pdf.js) and [ExchangeRate-API](https://www.exchangerate-api.com). Sample bills and companies are made up.</sub>
 
