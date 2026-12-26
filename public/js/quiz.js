@@ -94,19 +94,21 @@ export const remark = (total) => (total === FULL ? 'Nothing to correct.' : total
 
 export const today = (now = new Date()) => `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-const up = (s) => s.charAt(0).toUpperCase() + s.slice(1), ended = (s) => (s && !/[.?!”]$/.test(s) ? `${up(s)}.` : up(s));
-const PARROT = /something unplanned|impulse buy|highest interest|dearest debt|small (?:and )?regular parts|money aside first|cost in total before|emergency fund|a number (?:you|I) already (?:know|have)|codes and PINs/i;
-/** Questions a model wrote: one for each topic, three different answers, and no numbers it could have made up. */
-export function cleanQuiz(raw) {
-  const str = (v, max) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max + 1) : ''), out = [];
-  for (const r of Array.isArray(raw) ? raw : []) {
-    const item = { t: r?.topic, ask: ended(str(r?.situation, 170)), a: [r?.best, r?.fair, r?.poor].map((v) => up(str(v, 90).replace(/\.$/, ''))), why: ended(str(r?.why, 190)) };
-    const all = [item.ask, ...item.a, item.why];
-    if (!T.includes(item.t) || out.some((o) => o.t === item.t)) continue;
-    if (all.some((s) => s.length < 4 || /\d|[₹$€£%<>{}[\]]|https?:/.test(s)) || new Set(item.a.map((s) => s.toLowerCase())).size < 3) continue;
-    if (PARROT.test(item.a.join(' '))) continue; // a rule about money is no answer to a situation
-    if (item.ask.length > 170 || item.why.length > 190 || item.a.some((s) => s.length > 90)) continue;
-    out.push(item);
+// For any other life, a model writes only the situation. The answers, their points and the reasons are these, so they are always right.
+const FRAMES = [
+  q('spend', 'You see something you like, and it is on offer today.', 'Leave it till tomorrow and see if I miss it', 'Buy it if I can return it', 'Buy it, an offer is a saving', 'If you didn’t plan to buy it, skipping it saves the whole price.'),
+  q('save', 'You earn more than usual this week.', 'Put a part of it aside the same day', 'Leave it in my account and see', 'Spend it, it’s extra', 'Money without a plan tends to disappear. Give it one on the first day.'),
+  q('borrow', 'You need a repair, and you’re short of money.', 'Compare what two ways to pay later cost in total', 'Take the first offer I get', 'Take the one that pays out fastest', 'What you pay back in total matters more than how fast the money comes.'),
+  q('safe', 'Someone who sounds official calls and asks for the code on your phone.', 'Hang up and call them on a number I know', 'Ask them to call back later', 'Read it out, they sound official', 'Nobody honest needs a code from your phone. The hurry is the trick.'),
+];
+/** raw: { spend, save, borrow, safe }, one situation each. One that is missing, too long, or has a number or a link in it is left out. */
+export function dress(raw) {
+  const out = [];
+  for (const f of FRAMES) {
+    let line = typeof raw?.[f.t] === 'string' ? raw[f.t].replace(/\s+/g, ' ').trim() : '';
+    if (line.length < 20 || line.length > 170 || /\d|[₹$€£%<>{}[\]]|https?:|\?/.test(line) || !/\byou/i.test(line)) continue;
+    line = line.charAt(0).toUpperCase() + line.slice(1);
+    out.push({ ...f, ask: /[.!”]$/.test(line) ? line : `${line}.` });
   }
   return out;
 }
@@ -122,3 +124,4 @@ export const ROUNDS = [
   { id: 'grocery', wanted: 'Rice, tomatoes and two packs of tofu, delivered home.', bill: inr('Basket Lane', 'shopping', true, [['Rice, 5 kg', 1, 425, 425], ['Tomatoes, 1 kg', 1, 48, 48], ['Tofu', 2, 110, 330]], [['Delivery', null, 25], ['Monthly membership', null, 99], ['Handling fee', null, 11]]) },
   { id: 'phone', wanted: 'Your usual phone plan and one extra data pack.', bill: inr('Parrot Mobile', 'subscription', false, [['Monthly plan', 1, 299, 299], ['Data pack', 1, 48, 48], ['Data pack', 1, 48, 48]], [['Caller tune', null, 36], ['GST', 18, 77.58]]) },
 ];
+export const cleanQuiz = dress;
