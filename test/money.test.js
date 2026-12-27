@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spent, against, waiting, summary, parseDebit, asCsv, leaks, compare } from '../public/js/money.js';
 import { ibanOk, payload, methodFor, METHODS } from '../public/js/pay.js';
-import { ALL_COUNTRIES, currencyOf, LANGUAGES, usualLanguage, ownName, countryName } from '../public/js/world.js';
+import { ALL_COUNTRIES, currencyOf, LANGUAGES, usualLanguage, languageName, ownName, countryName } from '../public/js/world.js';
 import { SAMPLES } from '../public/js/samples.js';
 
 const now = Date.UTC(2026, 11, 25, 12);
@@ -55,7 +55,8 @@ test('every country has a name, a real currency and a language', () => {
   }
   assert.deepEqual(['IN', 'JP', 'BR', 'TW', 'NO', 'EG'].map(usualLanguage), ['hi', 'ja', 'pt', 'zh-TW', 'no', 'ar']);
   assert.equal(new Set(LANGUAGES).size, LANGUAGES.length);
-  assert.ok(LANGUAGES.every((l) => ownName(l).length > 1));
+  assert.ok(LANGUAGES.every((l) => ownName(l).length > 1 && ownName(l) !== l && languageName(l) !== l)); // never a code, on any phone
+  assert.deepEqual(['od', 'as', 'kok'].map((l) => `${ownName(l)} ${languageName(l)}`), ['ଓଡ଼ିଆ Odia', 'অসমীয়া Assamese', 'कोंकणी Konkani']);
 });
 test('spreadsheet export is safe to open', () => assert.match(asCsv([{ at: now, saved: 0, bill: { ...SAMPLES.berlin.bill, shop: '=HYPERLINK("x")' } }]), /"'=HYPERLINK\(""x""\)"/));
 

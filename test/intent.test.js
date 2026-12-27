@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { intent, looksLikeBill, mayBeSum } from '../public/js/intent.js';
+import { intent, looksLikeBill, mayBeSum, nameAndPrice } from '../public/js/intent.js';
 
 const all = (want, list) => { for (const t of list) assert.equal(intent(t), want, t); };
 test('greetings and small talk are not bills', () => {
@@ -32,4 +32,11 @@ test('requests go to the right place', () => {
 test('only messages that could hold a sum are read for one', () => {
   assert.equal(mayBeSum('What is 15% of 840?'), true);
   assert.equal(mayBeSum('Can a restaurant force me to pay service charge?'), false);
+});
+
+test('a name and a price is asked about, not guessed at', () => {
+  all('priced', ['AI app 1,999', 'Headphones 24,990', 'Gym ₹2,499', 'Music Plus Rs. 119', 'CloudBox 2 TB 6500', 'Netflix: 649', 'जिम 2499', 'Songs $9.99']);
+  assert.deepEqual(nameAndPrice('AI app 1,999'), { name: 'AI app', amount: 1999, currency: 'INR' });
+  assert.deepEqual(nameAndPrice('songs $9.99'), { name: 'Songs', amount: 9.99, currency: 'USD' });
+  for (const t of ['Room 24', 'We left at 700', 'Total 252', 'I paid 500', 'What is 1999', 'EMI on 500000', '20 percent off 1500', 'Gym 2499 a month', 'Hello', 'Tea 40\nToast 60']) assert.notEqual(intent(t), 'priced', t);
 });
