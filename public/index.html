@@ -104,7 +104,7 @@
         <p class="rival-note" id="rivalNote" hidden></p>
         <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
         <ul class="quick" aria-label="Or start here"><li><button type="button" data-do="check">Check a bill</button></li><li><button type="button" data-do="charge">Understand a charge</button></li><li><button type="button" data-do="plan">Plan my money</button></li><li><button type="button" data-do="subs">Review subscriptions</button></li><li><button type="button" data-do="compare">Compare purchases</button></li><li><button type="button" data-do="ask">Ask Red Pen</button></li></ul>
-        <p class="hand">No bill to hand? <button type="button" data-do="sample">Open a made-up flight booking</button></p>
+        <p class="hand">No bill to hand? <button type="button" data-do="sample">Open a made-up flight booking</button> <button type="button" data-do="parts">Try every part</button></p>
       </div>
     </div>
     <div class="page" data-page="bills" hidden>
@@ -123,6 +123,20 @@
         <li><b>Gets it off the bill</b><p>Before you pay, it tells you what to untick. After you’ve paid, it writes the refund message in your language and reads it out loud.</p><small data-raw>Sarvam 105B, Sarvam Translate, Bulbul</small></li>
         <li><b>Stops the next one</b><p>It adds up your fees over time, spots charges that repeat, and warns you when an order would break your monthly limit.</p><small>Saved in this browser only</small></li>
       </ol>
+    </section>
+    <section class="how parts" id="parts" aria-labelledby="partsTitle">
+      <h2 id="partsTitle">Try every part</h2>
+      <p class="parts-lead">Eight things to try with one tap each, and eleven Sarvam products doing the work. The bills are made up, the checking is real.</p>
+      <ul>
+        <li><b>Check a photo</b><p>A grocery bill, photographed on a table. One thing on it is charged twice.</p><small data-raw>Token Factory, Sarvam Prism</small><button class="plate white" type="button" data-part="photo" aria-label="Try it: Check a photo">Try it</button></li>
+        <li><b>Check pasted text</b><p>A café bill copied from a chat. One of its sums is wrong.</p><small data-raw>Sarvam 105B, Sarvam Prism</small><button class="plate white" type="button" data-part="text" aria-label="Try it: Check pasted text">Try it</button></li>
+        <li><b>Check a PDF invoice</b><p>A broadband invoice with the wrong tax.</p><small data-raw>Document AI</small><button class="plate white" type="button" data-part="pdf" aria-label="Try it: Check a PDF invoice">Try it</button></li>
+        <li><b>Say a bill out loud</b><p>Read out what you bought and what it cost. Your words appear while you speak.</p><small data-raw>Saaras, Dictate</small><button class="plate white" type="button" data-part="say" aria-label="Try it: Say a bill out loud">Try it</button></li>
+        <li><b>Hear a check in Hindi</b><p>The whole page changes to Hindi, then the bill is read to you. Change it back at the top any time.</p><small data-raw>Sarvam Translate, Bulbul</small><button class="plate white" type="button" data-part="hear" aria-label="Try it: Hear a check in Hindi">Try it</button></li>
+        <li><b>Practise the refund call</b><p>Asha, a voice agent, says no first. Give her the amount and a good reason.</p><small data-raw>Voice Agents</small><button class="plate white" type="button" data-part="call" aria-label="Try it: Practise the refund call">Try it</button></li>
+        <li><b>Send it in your own voice</b><p>Read one sentence to agree, then hear your message in your voice, in Hindi.</p><small data-raw>Content Studio</small><button class="plate white" type="button" data-part="mine" aria-label="Try it: Send it in your own voice">Try it</button></li>
+        <li><b>Let an agent plan your month</b><p>It goes through a few bills and tells you what to change first.</p><small data-raw>Cowork</small><button class="plate white" type="button" data-part="plan" aria-label="Try it: Let an agent plan your month">Try it</button></li>
+      </ul>
     </section>
     </div>
     <div class="page" data-page="money" hidden>
