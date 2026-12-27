@@ -13,8 +13,7 @@
 
 <p align="center">
   <a href="https://red-pen-chi.vercel.app"><b>Open the live app →</b></a> ·
-  <a href="https://youtu.be/pyKwN3-rKCw"><b>Watch the 3-minute demo</b></a> ·
-  <a href="#architecture">Architecture</a> ·
+ <a href="#architecture">Architecture</a> ·
   <a href="#how-sarvam-is-used">How Sarvam is used</a>
 </p>
 
