@@ -27,7 +27,7 @@
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Node 20.12 or later" src="https://img.shields.io/badge/Node-20.12+-5FA04E?logo=nodedotjs&logoColor=white" />
-  <img alt="155 tests passing" src="https://img.shields.io/badge/tests-155_passing-2E6A45" />
+  <img alt="159 tests passing" src="https://img.shields.io/badge/tests-159_passing-2E6A45" />
   <img alt="Nothing to install" src="https://img.shields.io/badge/packages_to_install-0-2E6A45" />
   <img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" />
 </p>
@@ -122,21 +122,21 @@ Red Pen was handed to real people with nothing explained, and readers wrote in t
 
 Every model call goes to Sarvam, and every product does real work.
 
-| Product | What it does in Red Pen | Code |
-| --- | --- | --- |
-| **Sarvam 105B** | Reads pasted text, writes messages and test situations, runs the chat | [`read`](routes/read.js) [`say`](routes/say.js) [`ask`](routes/ask.js) [`chat`](routes/chat.js) [`payday`](routes/payday.js) [`quiz`](routes/quiz.js) |
-| **Token Factory** | Reads photos, and writes in languages outside India | [`read`](routes/read.js) [`ui`](routes/ui.js) |
-| **Sarvam Prism** | Decides what each charge really is, with a probability | [`read`](routes/read.js) |
-| **Document AI** | Reads PDF invoices | [`pdf`](routes/pdf.js) |
-| **Dictate** | Turns a spoken bill or payday into clean text | [`dictate`](routes/dictate.js) |
-| **Saaras** | Writes your words on screen while you speak, and checks spoken consent | [`hear`](routes/hear.js) [`voicenote`](routes/voicenote.js) |
-| **Bulbul** | Speaks for the pen, and reads bills aloud | [`speak`](routes/speak.js) |
-| **Sarvam&nbsp;Translate** | Explains each finding in Indian languages | [`words`](routes/words.js) |
-| **Voice Agents** | Runs the spoken practice call with Asha | [`call`](routes/call.js) |
-| **Content Studio** | Speaks in your own voice, and dubs their voice notes | [`voicenote`](routes/voicenote.js) [`dub`](routes/dub.js) |
-| **Cowork** | Plans your month, and uses Red Pen as its tool | [`agents`](lib/agents.js) [`plan`](routes/plan.js) [`mcp`](routes/mcp.js) |
+| Product | What it does in Red Pen | API it calls | Code |
+| --- | --- | --- | --- |
+| **Sarvam 105B** | Reads pasted text, writes messages and test situations, runs the chat | `POST /v2/chat/completions` | [`read`](routes/read.js) [`say`](routes/say.js) [`ask`](routes/ask.js) [`chat`](routes/chat.js) [`payday`](routes/payday.js) [`quiz`](routes/quiz.js) |
+| **Token Factory** | Reads photos, and writes in languages outside India | `POST /v2/chat/completions` | [`read`](routes/read.js) [`ui`](routes/ui.js) |
+| **Sarvam Prism** | Decides what each charge really is, with a probability | `POST /v2/systemone` | [`read`](routes/read.js) |
+| **Document AI** | Reads PDF invoices | `POST /doc-ai/v1/job/parse` | [`pdf`](routes/pdf.js) |
+| **Dictate** | Turns a spoken bill or payday into clean text | `POST /v2/dictate` | [`dictate`](routes/dictate.js) |
+| **Saaras** | Writes your words on screen while you speak, and checks spoken consent | `POST /speech-to-text` | [`hear`](routes/hear.js) [`voicenote`](routes/voicenote.js) |
+| **Bulbul** | Speaks for the pen, and reads bills aloud | `POST /text-to-speech` | [`speak`](routes/speak.js) |
+| **Sarvam&nbsp;Translate** | Explains each finding in Indian languages | `POST /translate` | [`words`](routes/words.js) |
+| **Voice Agents** | Runs the spoken practice call with Asha | Voice Agents API, live call | [`call`](routes/call.js) |
+| **Content Studio** | Speaks in your own voice, and dubs their voice notes | `POST /voices/clone` `POST /dubbing/jobs` | [`voicenote`](routes/voicenote.js) [`dub`](routes/dub.js) |
+| **Cowork** | Plans your month, and uses Red Pen as its tool | `POST /v2/agents` `POST /v1/responses` | [`agents`](lib/agents.js) [`plan`](routes/plan.js) [`mcp`](routes/mcp.js) |
 
-**Checked live, not just mocked:** [`scripts/live.js`](scripts/live.js) calls the real products with your own key and writes down what each one answered. The 155 tests use a [stand-in for Sarvam](test/fake-sarvam.js), so they run anywhere for free.
+**Checked live, not just mocked:** [`scripts/live.js`](scripts/live.js) calls the real products with your own key and writes down what each one answered. The 159 tests use a [stand-in for Sarvam](test/fake-sarvam.js), so they run anywhere for free.
 
 **Indian languages:** Hindi, Bangla, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Nepali, Konkani, Maithili, Sanskrit, Sindhi, Kashmiri, Dogri, Bodo, Manipuri and Santali. Bills can be read aloud, and Asha can be called, in the first ten.
 
@@ -213,7 +213,7 @@ Import the repository at [vercel.com/new](https://vercel.com/new), leave the bui
 ## Quality
 
 ```bash
-npm test                  # 155 tests
+npm test                  # 159 tests
 npm run live              # calls the Sarvam products for real
 ```
 
