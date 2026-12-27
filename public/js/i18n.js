@@ -3,7 +3,7 @@ import { api, env, store, toast } from './kit.js';
 import { isRtl } from './world.js';
 
 // Never touched: bills, names, amounts, and anything already written in the person's language.
-const SKIP = '[data-raw],.paper,.flags b,.flags p:not(.step),.flags a,.flags .src,blockquote,q,select,option,script,style,.logo,.person,.shares b,.who span,.who button,.num,.sum,.amt,.no,.chat-log,.slip b,svg';
+const SKIP = '[data-raw],.paper>:not(header),.paper header>:not(.which),.flags b,.flags p:not(.step),.flags a,.flags .src,blockquote,q,select,option,script,style,.logo,.person,.shares b,.who span,.who button,.num,.sum,.amt,.no,.chat-log,.slip b,svg';
 const TYPED = `${SKIP},textarea`; // what someone typed stays as it is, but the hint in an empty box is translated
 const AMOUNT = /(?:\b[A-Z]{1,3}[$¥]\s?|[₹$£€¥₩]\s?|\b[A-Z]{3}\s)?-?\d[\d.,]*%?/g;
 const original = new WeakMap(), nodes = new Set();
