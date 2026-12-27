@@ -1,5 +1,5 @@
 // What somebody wants, from what they typed or said. Plain rules, so it is instant, works without a model and is the same every time.
-import { amounts } from './currency.js';
+import { amounts, readNumber, digits } from './currency.js';
 
 const HELLO = /^(?:h(?:i|ello|ey)+|yo|namaste|namaskar|vanakkam|good (?:morning|afternoon|evening)|thanks?(?: you)?|thank you|ok(?:ay)?|नमस्ते|नमस्कार|धन्यवाद|வணக்கம்|నమస్తే|ನಮಸ್ಕಾರ|নমস্কার|હેલો|hola|bonjour|hallo)(?=[\s!.,?]|$)[\s!.,]*(?:red pen|there|friend|how are you.*|कैसे हैं.*)?[\s!?.]*$/iu;
 const ASKS = /[?？]|^\s*(?:what|why|how|which|when|who|where|can|could|should|is|are|do|does|did|will|would|if|tell|explain|calculate|work out|help|क्या|कितन|कैसे|क्यों|कौन|कब|என்ன|எப்படி|எவ்வளவு|ఎంత|ఎలా|কত|কেন|qué|cuánto|comment|combien|wie)(?=\s|$|\p{L})/iu;
@@ -27,13 +27,23 @@ export function looksLikeBill(text) {
   return sums >= 2 && words >= 2 && !ASKS.test(text);
 }
 
+const NOT_A_THING = /\b(?:i|we|my|our|you|your|he|she|they|it|at|in|on|to|by|from|for|of|was|were|am|is|are|a|per|every|and|or|than|off|percent)\b|[%?？\n]/i;
+/** "AI app 1,999" is a thing and what it costs, and nothing else. Which of the two it is, a plan or a purchase, only the person knows. */
+export function nameAndPrice(text, home = 'INR') {
+  const m = String(text ?? '').trim().match(/^(\p{L}[\p{L}\p{M}\p{N}'’&+.\- ]{1,48}?)[\s:=-]+((?:[₹$£€¥]|rs\.?|inr|usd|eur|gbp|aed|sgd|aud|cad)?\s*\p{Nd}[\p{Nd},.]*)\s*(?:\/-)?$/iu);
+  if (!m || NOT_A_THING.test(m[1]) || ASKS.test(text) || PAPER.test(m[1])) return null;
+  const { currency, amount } = amounts(m[2], home)[0] || { currency: home, amount: readNumber(m[2], digits(home)) };
+  return amount >= 1 && (amounts(m[2], '?')[0] || amount >= 40) ? { name: m[1][0].toUpperCase() + m[1].slice(1), amount, currency } : null; // "Room 24" is not a price
+}
+
 const SUMS = ['emi', 'discount', 'tax', 'unit_price', 'debt'];
-/** One of: empty, greeting, bill, check, compare_bills, emi, discount, tax, unit_price, debt, subscription, plan, question, talk. */
+/** One of: empty, greeting, bill, check, compare_bills, emi, discount, tax, unit_price, debt, subscription, plan, priced, question, talk. */
 export function intent(text) {
   const t = String(text ?? '').normalize('NFC').trim();
   if (!t) return 'empty';
   if (HELLO.test(t)) return 'greeting';
   if (looksLikeBill(t)) return 'bill';
+  if (nameAndPrice(t)) return 'priced';
   if (WORDS.compare_bills.test(t)) return 'compare_bills';
   for (const k of SUMS) if (WORDS[k].test(t)) return k;
   if (CHECK.test(t)) return 'check';

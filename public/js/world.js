@@ -9,14 +9,21 @@ export const countryName = (c) => (CURRENCY[c] ? regions.of(c) : 'Another countr
 // Sarvam's own languages first, then the rest of the world.
 export const INDIAN = 'hi bn ta te mr gu kn ml pa od ur as ne kok mai sa sd ks doi brx mni sat'.split(' ');
 export const LANGUAGES = ['en', ...INDIAN, ...'es pt fr de it nl pl ro cs sk hu el bg hr sr bs sl uk ru sv da no fi is et lv lt ga cy ca eu gl mt sq mk tr az kk ky uz tk ka hy he ar fa ps ku si dv my th lo km vi id ms fil jv ja ko zh zh-TW mn sw am so ha yo ig zu xh af rw'.split(' ')];
-const OWN = { od: 'ଓଡ଼ିଆ', kok: 'कोंकणी', mai: 'मैथिली', sa: 'संस्कृतम्', ks: 'کٲشُر', doi: 'डोगरी', brx: 'बड़ो', mni: 'মৈতৈলোন্', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', dv: 'ދިވެހި', 'zh-TW': '繁體中文', fil: 'Filipino' };
-const intl = (code) => (code === 'od' ? 'or' : code);
-const english = new Intl.DisplayNames('en', { type: 'language' });
-export const languageName = (code) => (code === 'zh' ? 'Simplified Chinese' : code === 'zh-TW' ? 'Traditional Chinese' : english.of(intl(code)));
-export function ownName(code) {
-  if (OWN[code]) return OWN[code];
-  try { const n = new Intl.DisplayNames(intl(code), { type: 'language' }).of(intl(code)); return n === intl(code) ? languageName(code) : n[0].toLocaleUpperCase(intl(code)) + n.slice(1); } catch { return languageName(code); }
-}
+// Written out in full, because many phones only know the names of the bigger languages and would show "or" for Odia.
+const SPELT = Object.fromEntries([
+  'en|English|English~hi|Hindi|हिन्दी~bn|Bangla|বাংলা~ta|Tamil|தமிழ்~te|Telugu|తెలుగు~mr|Marathi|मराठी~gu|Gujarati|ગુજરાતી~kn|Kannada|ಕನ್ನಡ~ml|Malayalam|മലയാളം~pa|Punjabi|ਪੰਜਾਬੀ~od|Odia|ଓଡ଼ିଆ~ur|Urdu|اردو',
+  'as|Assamese|অসমীয়া~ne|Nepali|नेपाली~kok|Konkani|कोंकणी~mai|Maithili|मैथिली~sa|Sanskrit|संस्कृतम्~sd|Sindhi|سنڌي~ks|Kashmiri|کٲشُر~doi|Dogri|डोगरी~brx|Bodo|बड़ो~mni|Manipuri|মৈতৈলোন্~sat|Santali|ᱥᱟᱱᱛᱟᱲᱤ',
+  'es|Spanish|Español~pt|Portuguese|Português~fr|French|Français~de|German|Deutsch~it|Italian|Italiano~nl|Dutch|Nederlands~pl|Polish|Polski~ro|Romanian|Română~cs|Czech|Čeština~sk|Slovak|Slovenčina',
+  'hu|Hungarian|Magyar~el|Greek|Ελληνικά~bg|Bulgarian|Български~hr|Croatian|Hrvatski~sr|Serbian|Српски~bs|Bosnian|Bosanski~sl|Slovenian|Slovenščina~uk|Ukrainian|Українська~ru|Russian|Русский~sv|Swedish|Svenska',
+  'da|Danish|Dansk~no|Norwegian|Norsk~fi|Finnish|Suomi~is|Icelandic|Íslenska~et|Estonian|Eesti~lv|Latvian|Latviešu~lt|Lithuanian|Lietuvių~ga|Irish|Gaeilge~cy|Welsh|Cymraeg~ca|Catalan|Català~eu|Basque|Euskara',
+  'gl|Galician|Galego~mt|Maltese|Malti~sq|Albanian|Shqip~mk|Macedonian|Македонски~tr|Turkish|Türkçe~az|Azerbaijani|Azərbaycan~kk|Kazakh|Қазақша~ky|Kyrgyz|Кыргызча~uz|Uzbek|O‘zbek~tk|Turkmen|Türkmençe',
+  'ka|Georgian|ქართული~hy|Armenian|Հայերեն~he|Hebrew|עברית~ar|Arabic|العربية~fa|Persian|فارسی~ps|Pashto|پښتو~ku|Kurdish|Kurdî~si|Sinhala|සිංහල~dv|Divehi|ދިވެހި~my|Burmese|မြန်မာ~th|Thai|ไทย~lo|Lao|ລາວ',
+  'km|Khmer|ខ្មែរ~vi|Vietnamese|Tiếng Việt~id|Indonesian|Bahasa Indonesia~ms|Malay|Bahasa Melayu~fil|Filipino|Filipino~jv|Javanese|Basa Jawa~ja|Japanese|日本語~ko|Korean|한국어~zh|Simplified Chinese|简体中文',
+  'zh-TW|Traditional Chinese|繁體中文~mn|Mongolian|Монгол~sw|Swahili|Kiswahili~am|Amharic|አማርኛ~so|Somali|Soomaali~ha|Hausa|Hausa~yo|Yoruba|Èdè Yorùbá~ig|Igbo|Igbo~zu|Zulu|IsiZulu~xh|Xhosa|IsiXhosa',
+  'af|Afrikaans|Afrikaans~rw|Kinyarwanda|Ikinyarwanda',
+].flatMap((r) => r.split('~')).map((r) => { const [code, english, own] = r.split('|'); return [code, { english, own }]; }));
+export const languageName = (code) => SPELT[code]?.english || code;
+export const ownName = (code) => SPELT[code]?.own || code;
 export const isRtl = (code) => ['ar', 'ur', 'he', 'fa', 'ps', 'ku', 'sd', 'ks', 'dv'].includes(code);
 /** The language most people speak in a country, if the app has it. */
 export function usualLanguage(country) {

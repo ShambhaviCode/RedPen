@@ -29,6 +29,7 @@ const add = (list) => {
   save();
   draw();
 };
+export const addSubs = (list) => add(cleanSubs(list, currencyOf(env.country)));
 const change = (s, what) => { Object.assign(s, what); save(); draw(); };
 const dateWords = (d) => new Date(`${d}T00:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 

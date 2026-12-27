@@ -5,7 +5,7 @@ import { SAMPLES } from './samples.js';
 import { mark, clear, stop } from './pen.js';
 import { rosette } from './rosette.js';
 import { mountPen } from './bigpen.js';
-import { openSubs, renewalsSoon, subscriptions } from './subs.js';
+import { openSubs, addSubs, renewalsSoon, subscriptions } from './subs.js';
 import { everyday } from './everyday.js';
 import { setupPlay, openTest, openCatch, openPledge, reprint } from './play.js';
 import { say, hush } from './voice.js';
@@ -937,7 +937,9 @@ const tool = (name) => ({ payday: () => openPayday(true), wait: () => openWait(t
 $('photoClip').onclick = () => $('photoView').showModal();
 const openSample = (id) => start({ id: `sample-${id}`, sample: id, bill: structuredClone(SAMPLES[id].bill) });
 setupPlay({ add: openAdd, practice: () => openTalk('practice'), go, tool });
-const desk = setupDesk({ bill: (text) => readBill(text), add: openAdd, compare: compareTwo, talk: askPen });
+const desk = setupDesk({ bill: (text) => readBill(text), add: openAdd, compare: compareTwo, talk: askPen,
+  pays: (thing, every) => { addSubs([{ ...thing, every }]); openSubs(); toast(`${thing.name} added.`); },
+  wants: (thing) => { addWait([thing]); openWait(); toast('Added. Come back and decide when it’s time.'); } });
 const DO = { check: openAdd, charge: () => { desk.start('What is this charge for: '); }, plan: () => tool('payday'), subs: () => tool('subs'), compare: compareTwo, ask: () => openTalk('pen'), sample: () => openSample('flight') };
 for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => DO[b.dataset.do]();
 $('openSubs').onclick = () => { openSubs(true); };
