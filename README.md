@@ -27,7 +27,7 @@
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Node 20.12 or later" src="https://img.shields.io/badge/Node-20.12+-5FA04E?logo=nodedotjs&logoColor=white" />
-  <img alt="153 tests passing" src="https://img.shields.io/badge/tests-153_passing-2E6A45" />
+  <img alt="154 tests passing" src="https://img.shields.io/badge/tests-154_passing-2E6A45" />
   <img alt="Nothing to install" src="https://img.shields.io/badge/packages_to_install-0-2E6A45" />
   <img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" />
 </p>
@@ -202,7 +202,7 @@ Import the repository at [vercel.com/new](https://vercel.com/new), leave the bui
 ## Quality
 
 ```bash
-npm test                  # 153 tests
+npm test                  # 154 tests
 npm run live              # calls the Sarvam products for real
 ```
 
