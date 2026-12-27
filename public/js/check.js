@@ -138,7 +138,7 @@ export function check(bill, money = (n) => n.toFixed(2)) {
   let running = base; // some places tax the service charge too
   typed.forEach((c, i) => {
     const ref = `charge:${i}`;
-    const sure = c.sure ? `${Math.round(c.sure * 100)}% sure what this charge is` : 'Matched by its name';
+    const sure = c.sure ? `Confidence: ${Math.round(c.sure * 100)}%` : 'Matched by its name';
     const expected = c.percent ? Math.max(base, running) * (c.percent / 100) : null;
     if (expected !== null && c.type !== 'discount' && c.amount - expected > Math.max(0.05, slack / 2)) {
       flags.push({ ref, kind: 'maths', amount: round(c.amount - expected), sure: byCode, title: `${c.name}: the percentage is wrong`, why: `${c.percent}% should be ${money(round(expected))} at most. The bill says ${money(c.amount)}.`, ask: `${c.name} at ${c.percent}% should be ${money(round(expected))}, but I was charged ${money(c.amount)}.` });
