@@ -1,7 +1,7 @@
 import { check, toAsk, taxOnTop } from './check.js';
 import { finding, inOrder, notChecked, tally } from './findings.js';
 import { drawCard, confetti } from './card.js';
-import { SAMPLES } from './samples.js';
+import { SAMPLES, PASTED } from './samples.js';
 import { mark, clear, stop } from './pen.js';
 import { rosette } from './rosette.js';
 import { mountPen } from './bigpen.js';
@@ -878,7 +878,7 @@ $('home').onclick = () => {
 };
 // ---- Adding a bill: drop, choose, photograph, paste, type or say it -------------------------
 let eye = null;
-function closeEye() { eye?.getTracks().forEach((track) => track.stop()); eye = null; $('camera').hidden = true; $('addWays').hidden = false; }
+function closeEye() { eye?.getTracks().forEach((track) => track.stop()); eye = null; $('camera').hidden = true; $('addWays').hidden = false; $('tryOne').hidden = comparing; }
 function openAdd() { closeEye(); if (!$('add').open) $('add').showModal(); }
 const take = (files) => { if (!files.length) return; $('add').close(); files.length > 1 ? readMany(files) : readBill(files[0]); };
 $('shoot').onclick = openAdd;
@@ -891,7 +891,7 @@ $('snap').onclick = async () => {
   try {
     eye = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 } } });
     $('eye').srcObject = eye;
-    $('addWays').hidden = true;
+    $('addWays').hidden = $('tryOne').hidden = true;
     $('camera').hidden = false;
     await $('eye').play();
   } catch (err) { closeEye(); toast(err.name === 'NotAllowedError' ? 'The camera is blocked. Allow it in the address bar, or choose a photo.' : 'No camera found. Choose a photo instead.', true); }
@@ -914,6 +914,8 @@ $('clip').onclick = async () => {
     toast('There is no picture or text to paste. Copy a bill first.', true);
   } catch { toast('This browser won’t let me look. Press Ctrl and V instead.', true); }
 };
+for (const b of document.querySelectorAll('[data-try]')) b.onclick = () => { $('add').close(); openSample(b.dataset.try); };
+$('exampleText').onclick = () => { const field = $('textForm').elements.text; field.value = PASTED; field.focus(); field.scrollTop = 0; };
 $('typeIt').onclick = () => { $('add').close(); openText(); };
 $('tellIt').onclick = () => { $('add').close(); openText(); $('sayBill').click(); };
 $('cam').onchange = (e) => { const files = [...e.target.files]; e.target.value = ''; take(files); };

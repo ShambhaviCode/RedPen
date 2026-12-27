@@ -1,4 +1,6 @@
 // Made-up orders from made-up companies, so anyone can try Red Pen without a bill to hand.
+/** A receipt as text, for somebody who wants to see the paste box work. Two dosas at 90 are not 200. */
+export const PASTED = 'Green Leaf Café\n27 Dec 2026\nMasala dosa 2 x ₹90 = ₹200\nFilter coffee 2 x ₹40 = ₹80\nSubtotal ₹280\nService charge 10% ₹28\nGST 5% ₹15.40\nTotal ₹323.40';
 export const SAMPLES = {
   // A family trip, and the same flights on another booking site.
   flight: {
