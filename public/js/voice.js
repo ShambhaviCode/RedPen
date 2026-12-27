@@ -52,7 +52,7 @@ export async function toWav(blob) {
 }
 
 export const micProblem = (err) =>
-  err.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it in the address bar, or type your question.'
+  err.name === 'NotAllowedError' ? 'The microphone is blocked. Tap the icon beside the web address, allow the microphone and try again. You can also type.'
   : err.name === 'NotFoundError' ? 'No microphone found. Type your question instead.'
   : err.name === 'NotReadableError' ? 'Another app is using the microphone. Close it, then try again.'
   : err instanceof DOMException ? 'The microphone didn’t open. Reload the page, or type instead.'
