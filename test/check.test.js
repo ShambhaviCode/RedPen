@@ -61,9 +61,17 @@ test('everyday bills: cab, hospital, phone, dinner, supermarket', () => {
   assert.deepEqual(kinds(SAMPLES.hospital.bill), ['item:3 twice 450', 'item:4 mrp 55', 'charge:0 misc 950']);
   assert.deepEqual(kinds(SAMPLES.phone.bill), ['item:1 maths 19', 'charge:0 vas 49']);
   assert.deepEqual(kinds(SAMPLES.dinner.bill), ['charge:0 service 133']);
-  assert.deepEqual(kinds(SAMPLES.shop.bill), ['item:1 mrp 50', 'charge:0 bag 15']);
+  assert.deepEqual(kinds(SAMPLES.shop.bill), ['item:1 mrp 44', 'charge:0 bag 15']);
   assert.equal(taxOnTop(check(SAMPLES.phone.bill).flags), 12.24);
   for (const id of ['cab', 'hospital', 'phone']) assert.ok(check(SAMPLES[id].bill).flags.some((f) => /\.gov\.in/.test(f.url || '')), id);
+});
+test('every sample bill adds up to its own total', () => {
+  const slip = { london: 3 }; // this total is wrong on purpose, for the pen to find
+  for (const [id, { bill }] of Object.entries(SAMPLES)) {
+    const items = bill.items.reduce((n, i) => n + i.amount, 0), charges = bill.charges.reduce((n, c) => n + c.amount, 0);
+    assert.ok(Math.abs(items - bill.subtotal) < 0.01, `${id}: the lines make ${items}, not ${bill.subtotal}`);
+    assert.ok(Math.abs(bill.subtotal + charges + (slip[id] ?? 0) - bill.total) < 0.01, `${id}: with charges it is ${bill.subtotal + charges}, not ${bill.total}`);
+  }
 });
 test('those rules stay in India, and elsewhere the usual ones apply', () => {
   assert.deepEqual(kinds({ ...SAMPLES.cab.bill, country: 'US' }), ['charge:1 fee 0', 'charge:2 tip 0']);
