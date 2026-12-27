@@ -9,8 +9,8 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 // The verdicts again, with stage directions for a voice that can act.
 const ACTED = {
-  'mumbai en': '<confused>A membership? With your biryani? [SIGH] I don’t remember anyone ordering that. <angry>And two mango sorbets do not cost ₹178, however good they are.',
-  'mumbai hi': '<confused>बिरयानी के साथ membership? ये किसने मँगाई? <happy>और दो मैंगो सॉर्बे ₹178 के? आम के हैं, सोने के नहीं! [LAUGH]',
+  'mumbai en': '<confused>A membership? With your biryani? [SIGH] I don’t remember anyone ordering that. <angry>And two mango sorbets do not cost ₹318, however good they are.',
+  'mumbai hi': '<confused>बिरयानी के साथ membership? ये किसने मँगाई? <happy>और दो मैंगो सॉर्बे ₹318 के? आम के हैं, सोने के नहीं! [LAUGH]',
   'berlin en': '<confused>Insurance? For noodles? What did they think the ramen was going to do? [LAUGH] <whisper>And the mango sticky rice is here twice. I understand, but still.',
   'berlin hi': '<confused>नूडल्स का insurance? रामेन क्या करने वाला था? [LAUGH] <whisper>और मैंगो स्टिकी राइस दो बार लिखा है। पसंद है, समझता हूँ, पर फिर भी।',
   'london en': '[SIGH] I added this up three times. It’s £105.83, not £108.83. <confused>And who asked for refund protection? <whisper>Not me. I’m a pen.',
