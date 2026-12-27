@@ -419,7 +419,7 @@ function verdict(moment) {
   const write = async () => {
     const l = lang, open = now.flags.filter((f) => f.amount > 0 && !f.fine), key = `${moment} ${l} ${open.length}`;
     if (line?.key === key) return line;
-    const own = (moment === 'found' || moment === 'before') && now.sample && !now.changed && !now.flags.some((f) => f.fine) && SAMPLES[now.sample].verdict;
+    const own = (moment === 'found' || moment === 'before') && now.sample && !now.changed && !now.flags.some((f) => f.fine) && SAMPLES[now.sample]?.verdict;
     const total = money(toAsk(now.flags) + taxOnTop(now.flags));
     const taped = own?.[l] && recorded[`${now.sample} verdict ${l}`];
     if (live && !taped) {
@@ -501,7 +501,7 @@ async function fillSay(box, mine = job) {
       h('div', { class: 'row-buttons more' }, h('button', { class: 'plate white', onclick: () => complain() }, 'Write a formal complaint'), h('button', { class: 'plate white', onclick: () => openTalk('practice') }, 'Practise first'), CLONED.includes(code) ? h('button', { class: 'plate white', onclick: () => voiceNote(words, code) }, 'Voice note, my voice') : null));
   };
   if (now.says[l]) return show(now.says[l], l);
-  const prepared = now.sample && !now.changed && !now.flags.some((f) => f.fine) && SAMPLES[now.sample].say;
+  const prepared = now.sample && !now.changed && !now.flags.some((f) => f.fine) && SAMPLES[now.sample]?.say;
   if (!live || prepared?.[l]) {
     const code = prepared?.[l] ? l : 'en';
     show({ say: prepared?.[code] || plainAsk(open) }, code);
@@ -726,7 +726,7 @@ async function start({ id, bill, sample = null, photo = null, changed = false, s
   now = { id, bill, sample, photo, changed, stage: when, words: {}, says: {}, flags: [], named: false };
   await ready;
   if (mine !== job) return;
-  if (sample) newSlip(live ? 'sample' : 'demo'); else if (again) newSlip('again');
+  if (SAMPLES[sample]) newSlip(live ? 'sample' : 'demo'); else if (again) newSlip('again');
   $('photoClip').hidden = !photo;
   $('window').parentElement.classList.toggle('has-photo', Boolean(photo));
   if (photo) document.querySelectorAll('#photoClip img,#photoView img').forEach((i) => { i.src = photo; });
@@ -798,13 +798,14 @@ function toAskWords(bills) {
   return new Intl.ListFormat('en').format(Object.entries(sums).map(([c, n]) => money(n, c)));
 }
 
-async function readBill(source) {
+/** made is true for a made-up bill that Sarvam reads like a real one. It never counts as the person's own spending. */
+async function readBill(source, made = source === PASTED) {
   if (!source) return;
-  const file = source instanceof Blob ? source : null, isPdf = file?.type === 'application/pdf';
+  const file = source instanceof Blob ? source : null, sample = made ? 'made-up' : null, isPdf = file?.type === 'application/pdf';
   if (file && !isPdf && !file.type.startsWith('image/')) return toast('Use a screenshot, photo or PDF. For anything else, paste the text.', true);
   await ready;
   if (!live && file) { openText(); return toast('Reading photos and PDFs needs a Sarvam key on this site. Paste the text and I’ll check it right here.'); }
-  if (!live) return readHere(source);
+  if (!live) return readHere(source, false, sample);
   const mine = ++job;
   hush();
   newSlip('own');
@@ -830,11 +831,11 @@ async function readBill(source) {
   view('counter');
   try {
     const bill = await extract(file, words, photo);
-    if (mine === job) start({ id: `b${Date.now()}`, bill, photo });
+    if (mine === job) start({ id: `b${Date.now()}`, bill, photo, sample });
   } catch (err) {
     if (mine !== job) return;
     // Sarvam is busy, out of credits, offline or found nothing. Pasted text can still be read here.
-    if (words && readHere(words, true)) return;
+    if (words && readHere(words, true, sample)) return;
     $('printer').classList.remove('busy');
     $('paper').classList.remove('preview');
     $('side').replaceChildren(h('div', { class: 'shake' }, h('h2', {}, 'That didn’t work'), h('p', { class: 'extra' }, err.message),
@@ -843,11 +844,11 @@ async function readBill(source) {
 }
 
 /** Reads pasted text on this device, in plain code. Returns false when it finds no prices. */
-function readHere(words, quietly) {
+function readHere(words, quietly, sample = null) {
   const bill = scan(words, env.country);
   if (!bill) { if (!quietly) { openText(words); toast('I couldn’t find any prices in that. Put each item on its own line, with its price at the end.', true); } return false; }
   newSlip('device');
-  start({ id: `b${Date.now()}`, bill });
+  start({ id: `b${Date.now()}`, bill, sample });
   return true;
 }
 
@@ -942,9 +943,32 @@ setupPlay({ add: openAdd, practice: () => openTalk('practice'), go, tool });
 const desk = setupDesk({ bill: (text) => readBill(text), add: openAdd, compare: compareTwo, talk: askPen,
   pays: (thing, every) => { addSubs([{ ...thing, every }]); openSubs(); toast(`${thing.name} added.`); },
   wants: (thing) => { addWait([thing]); openWait(); toast('Added. Come back and decide when it’s time.'); } });
-const DO = { check: openAdd, charge: () => { desk.start('What is this charge for: '); }, plan: () => tool('payday'), subs: () => tool('subs'), compare: compareTwo, ask: () => openTalk('pen'), sample: () => openSample('flight') };
+const DO = { check: openAdd, charge: () => { desk.start('What is this charge for: '); }, plan: () => tool('payday'), subs: () => tool('subs'), compare: compareTwo, ask: () => openTalk('pen'), sample: () => openSample('flight'), parts: () => openParts() };
 for (const b of document.querySelectorAll('[data-do]')) b.onclick = () => DO[b.dataset.do]();
 $('openSubs').onclick = () => { openSubs(true); };
+/** One tap for each part of the app. The photo and the PDF are made up, and go to Sarvam like anyone's own. */
+const madeUp = async (name, type) => { const res = await fetch(`try/${name}`); if (!res.ok) throw new Error(); return new File([await res.blob()], name, { type }); };
+const TRY = {
+  photo: async () => readBill(await madeUp('bill.jpg', 'image/jpeg'), true),
+  text: () => readBill(PASTED),
+  pdf: async () => readBill(await madeUp('invoice.pdf', 'application/pdf'), true),
+  say: () => { openText(); $('sayBill').click(); },
+  hear: async () => {
+    if (lang === 'en') place('lang', 'hi');
+    await openSample('cab');
+    if (now?.id === 'sample-cab' && now.flags.length) readBillAloud();
+  },
+  call: () => openTalk('practice'),
+  mine: () => voiceNote(SAMPLES.cab.say.hi, 'hi'),
+  plan: () => { go('money'); const box = document.querySelector('.plan-box'); if (!box) return toast('The plan needs the live app with a Sarvam key.'); scrollToPart(box); box.querySelector('button').click(); },
+};
+const openParts = () => { go('bills'); scrollToPart($('parts')); };
+if (location.hash === '#parts') ready.then(openParts); // a link straight to the list
+for (const b of document.querySelectorAll('[data-part]')) b.onclick = async () => {
+  b.disabled = true;
+  try { await TRY[b.dataset.part](); } catch { toast('That didn’t load. Check your connection and try again.', true); }
+  b.disabled = false;
+};
 const place = worldPicker((what) => {
   if (what === 'country') { refresh(); if (now?.ui && $('side').contains(now.ui.list)) totals(); return; }
   lang = env.lang;
