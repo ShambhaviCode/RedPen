@@ -176,7 +176,9 @@ export function check(bill, money = (n) => n.toFixed(2)) {
     // Was tax put on the extra charges too, or only on the items?
     const taxPaid = sum(taxLines.map((c) => c.amount));
     const wide = Math.abs(taxPaid - rate * (withTax - taxPaid)) < Math.abs(taxPaid - rate * base);
-    const taxOn = (f) => (f.ref !== 'total' && (wide || !f.ref.startsWith('charge')) ? roundTo(f.amount * rate, 4) : 0);
+    // Too much tax is money on its own: there is no tax on tax.
+    const isTax = (f) => f.ref.startsWith('charge:') && typed[Number(f.ref.slice(7))].type === 'tax';
+    const taxOn = (f) => (f.ref !== 'total' && !isTax(f) && (wide || !f.ref.startsWith('charge')) ? roundTo(f.amount * rate, 4) : 0);
     flags.forEach((f) => { f.tax = taxOn(f); f.d = d; });
   }
   flags.forEach((f) => explain(f, bill, typed, itemsTotal, round));
