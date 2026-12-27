@@ -37,10 +37,6 @@
   <a href="https://red-pen-chi.vercel.app"><img src="docs/showcase.jpg" alt="Red Pen on a phone: the front page, a sum worked out in the chat, a finding with what was charged and what it should be, the activity page, and Wait a day" /></a>
 </p>
 
-<p align="center">
-  <a href="https://youtu.be/pyKwN3-rKCw"><img src="docs/demo.jpg" alt="Watch the three-minute demo: a red pen circles the total on a travel bill" /></a><br/>
-  <sub><b>Watch the demo</b>, three minutes</sub>
-</p>
 
 > Red Pen helps you ask the right questions about a bill. It isn't a bank, a lawyer or a financial adviser, and it can't see or move your money.
 
