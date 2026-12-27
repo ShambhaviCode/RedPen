@@ -230,6 +230,7 @@
       <button type="button" id="tellIt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><b>Say it out loud</b></button>
     </div>
   </div>
+  <div class="try-one" id="tryOne"><p>No bill to hand? Try a made-up one.</p><div class="chips"><button type="button" data-try="mumbai">Food order</button><button type="button" data-try="flight">Flight tickets</button><button type="button" data-try="dinner">Restaurant</button><button type="button" data-try="cab">Cab ride</button></div></div>
   <div class="camera" id="camera" hidden><video id="eye" playsinline muted></video><div class="row-buttons"><button type="button" class="plate" id="shutterButton">Take the photo</button><button type="button" class="quiet" id="noCamera">Go back</button></div></div>
 </dialog>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
@@ -241,6 +242,7 @@
     <div class="row-buttons">
       <button class="plate" value="go">Check it</button>
       <button class="plate white" type="button" id="sayBill">Say it instead</button>
+      <button class="quiet" type="button" id="exampleText">Put in an example</button>
       <button class="quiet" value="cancel">Cancel</button>
     </div>
   </form>
