@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
-import { check } from '../public/js/check.js';
+import { check, taxOnTop } from '../public/js/check.js';
 import { scan } from '../public/js/scan.js';
 import { PASTED } from '../public/js/samples.js';
 
@@ -35,6 +35,9 @@ test('the mistakes the page promises are the ones the check finds', () => {
   assert.ok(check(photo).flags.some((f) => f.amount === 180), 'the item charged twice');
   const pdf = { shop: 'Nimbus Broadband', country: 'IN', currency: 'INR', items: [['Fibre plan, 200 Mbps, one month', 799], ['Router rental', 100], ['Caller tunes pack', 49]].map(([name, amount]) => ({ name, qty: 1, rate: amount, mrp: null, amount })),
     charges: [{ name: 'Paper bill fee', percent: null, amount: 50 }, { name: 'GST', percent: 18, amount: 197.64 }], subtotal: 948, total: 1195.64 };
-  assert.ok(check(pdf).flags.some((f) => /GST|tax/i.test(`${f.title} ${f.why}`)), 'the wrong tax');
+  const gst = check(pdf).flags.find((f) => /^GST/.test(f.title));
+  assert.equal(gst.amount, 18, 'the wrong tax');
+  assert.equal(gst.tax, 0, 'no tax on tax');
+  assert.equal(taxOnTop(check(pdf).flags), 9); // only the paper bill fee was taxed
   assert.ok(check(scan(PASTED, 'IN')).flags.some((f) => f.amount === 20), 'the wrong sum');
 });
