@@ -5,6 +5,7 @@ import { ALL_COUNTRIES, currencyOf } from '../public/js/world.js';
 import { check, toAsk } from '../public/js/check.js';
 import { parseDebit } from '../public/js/money.js';
 import { cleanBill } from '../lib/parse.js';
+import { namesCurrency } from '../public/js/currency.js';
 import { methodFor, payload } from '../public/js/pay.js';
 
 // 193 United Nations members and the 2 observer states.
@@ -65,4 +66,17 @@ test('an exchange rate comes with the day it is from', async () => {
   assert.equal((await GET(new Request('http://app/api/rate?from=usd&to=INR'))).status, 400);
   if (before) process.env.RATES_URL = before; else delete process.env.RATES_URL;
   server.close();
+});
+
+test('a bill that names no currency gets a sensible one, and the page is told to ask', () => {
+  const got = (raw, home) => { const b = cleanBill({ items: [{ name: 'Tea', amount: 40 }], ...raw }, home); return [b.currency, b.unsure]; };
+  assert.deepEqual(got({ currency: '', country: '' }, 'IN'), ['INR', true]);
+  assert.deepEqual(got({ currency: '', country: 'KW' }, 'IN'), ['KWD', true]); // its own address comes before home
+  assert.deepEqual(got({ currency: 'EUR', country: '' }, 'IN'), ['EUR', undefined]);
+  assert.equal(cleanBill({ country: 'KW', items: [{ name: 'Tea', amount: 'x 1.500' }] }).items[0].amount, 1.5);
+  assert.equal(cleanBill({ country: 'IN', items: [{ name: 'Rent', amount: 'x 1.500' }] }).items[0].amount, 1500);
+});
+test('a sign, a code or a name counts as naming the currency', () => {
+  for (const t of ['Tea ₹40', 'Tea Rs.40', 'Tea Rs 40', 'Tea 40 rs', 'Tea INR 40', 'Tea 4 dollars', 'चाय चालीस रुपये', 'Kaffe 40 kr', 'Herbata 9 zł', '€3', 'KWD1.500']) assert.ok(namesCurrency(t), t);
+  for (const t of ['Tea 40\nTotal 40', 'All 3 items 90', 'Try our cake 60', 'Hours 9 to 5\nTea 40', 'Top up 100', 'Krispy bites 80']) assert.ok(!namesCurrency(t), t);
 });

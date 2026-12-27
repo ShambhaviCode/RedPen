@@ -42,6 +42,12 @@ test('a shop name or total the model skipped is found in the text', async () => 
   const [, { bill }] = await run('read', { text: 'Tiffin Rocket, order 24 Dec 2026\nMango sorbet 158\nSubtotal 158. Total INR 171.50\nskipped some' });
   assert.deepEqual([bill.shop, bill.total], ['Tiffin Rocket', 171.5]);
 });
+test('pasted text without a currency is marked, and one with a sign is not', async () => {
+  const marked = async (text) => (await run('read', { text, home: 'IN' }))[1].bill.unsure;
+  assert.equal(await marked('Tacos 3 x 25 = 85'), true);
+  assert.equal(await marked('Tacos 3 x $25 = $85'), undefined);
+  assert.match(last('/v2/chat/completions').body.messages[0].content, /Never guess it/);
+});
 test('small talk is not turned into a bill', async () => {
   for (const text of ['hello how are you my friend today', 'आप कैसे हैं']) assert.equal((await run('read', { text }))[0], 422, text);
   assert.equal((await run('read', { text: 'Khichdi two hundred rupees and tea forty rupees' }))[0], 200); // said out loud, so no digits
