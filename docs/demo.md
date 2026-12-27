@@ -8,7 +8,7 @@ Open [red-pen-chi.vercel.app](https://red-pen-chi.vercel.app) on a laptop, in En
 | **0:20** | Type **What is the EMI on 5 lakh at 10% for 3 years?** and press Go. | Sarvam 105B picks out the numbers. Plain code does the sum, and you can see every step. |
 | **0:40** | Close the chat and tap **Open a made-up flight booking**. | The pen marks four charges. One sum is wrong, and that can be proven. Three are worth questioning, which isn't the same thing. |
 | **1:00** | Scroll to the first finding. | What was charged, what it should be, the difference, and the line it's on. Rules have a link to their source and the day it was last read. |
-| **1:15** | Tick off the four charges. | The total drops from ₹37,848.30 to ₹29,295.00 before anyone pays. |
+| **1:15** | Tick off the four charges. | The total drops from ₹61,788.30 to ₹53,235.00 before anyone pays. |
 | **1:30** | Tap **Already paid**, then change the message to Hindi and play it. | Already paid? The message is ready, in your language and out loud. |
 | **1:45** | Tap **Write a formal complaint**. | It only says what the bill shows, and leaves blanks for what it doesn't know. |
 | **1:55** | Tap **Practise first**, then **Call Asha**. Say the amount and the reason. | Asha is a Sarvam voice agent. She says no until you give her a good reason. |
