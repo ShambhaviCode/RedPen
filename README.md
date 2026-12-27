@@ -39,6 +39,16 @@
 
 > Red Pen helps you ask the right questions about a bill. It isn't a bank, a lawyer or a financial adviser, and it can't see or move your money.
 
+## Five questions, answered
+
+| | |
+| --- | --- |
+| **Does it work?** | Yes. [Open the app](https://red-pen-chi.vercel.app), tap **Open a made-up flight booking**, and go from bill to finished message without an account. The pen circles four charges and the total drops from ₹61,788.30 to ₹53,235.00. Your own bill works the same way: a photo, a PDF, text or your voice. |
+| **Is Sarvam at the heart of it?** | Yes. All 11 Sarvam products do a real job, and [each one links to its code](#how-sarvam-is-used). They read the bill, name each charge, explain it, write the message, say it aloud and play the support desk. Without Sarvam, the pen can't read, write or talk. |
+| **Is it useful?** | It's built for the resolution to **save more money**. One family trip has ₹8,553.30 worth questioning before anyone pays. After that come a payday plan, subscriptions, and a day to wait before you buy. |
+| **Is it original?** | Most money apps show where your money went. Red Pen questions the bill **before** you pay, writes what to say, and lets you practise on Asha, a voice agent who says no until you give her a good reason. |
+| **Is it easy to use?** | One box takes anything. It's phone-first, in 97 languages, with nothing to install. [Real people tried it](#what-real-people-changed), and what they tripped over was fixed within a day. |
+
 ## The problem
 
 Almost everything is paid online now, and almost nobody reads the bill. A fee shows up at checkout. A membership gets added. A sum is wrong. Each one is small, so nobody fights it, and it happens again next week.
