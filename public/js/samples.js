@@ -265,20 +265,20 @@ export const SAMPLES = {
       shop: 'Greenleaf Mart', date: '23 Dec 2026', country: 'IN', currency: 'INR', online: false, kind: 'shopping',
       items: [
         { name: 'Basmati rice, 5 kg', qty: 1, rate: 540, mrp: 560, amount: 540 },
-        { name: 'Almond milk, 1 L', qty: 2, rate: 265, mrp: 240, amount: 530 },
-        { name: 'Toor dal, 1 kg', qty: 2, rate: 168, mrp: 175, amount: 336 },
-        { name: 'Dish soap', qty: 1, rate: 99, mrp: 99, amount: 99 },
+        { name: 'Almond milk, 1 L', qty: 2, rate: 289, mrp: 267, amount: 578 },
+        { name: 'Toor dal, 1 kg', qty: 2, rate: 190, mrp: 199, amount: 380 },
+        { name: 'Dish soap, 500 ml', qty: 1, rate: 129, mrp: 135, amount: 129 },
       ],
       charges: [{ name: 'Carry bag', percent: null, amount: 15 }],
-      subtotal: 1505, total: 1520,
+      subtotal: 1627, total: 1642,
     },
     verdict: {
-      en: 'The price is printed on the pack. Printed! In ink! I take that personally. ₹240 means ₹240. And ₹15 for a bag to carry it all home in.',
-      hi: 'दाम पैकेट पर छपा है। स्याही से! ये तो मेरे दिल पर लगी। ₹240 मतलब ₹240। और घर ले जाने के थैले के ₹15 अलग?',
+      en: 'The price is printed on the pack. Printed! In ink! I take that personally. ₹267 means ₹267. And ₹15 for a bag to carry it all home in.',
+      hi: 'दाम पैकेट पर छपा है। स्याही से! ये तो मेरे दिल पर लगी। ₹267 मतलब ₹267। और घर ले जाने के थैले के ₹15 अलग?',
     },
     say: {
-      en: 'Excuse me, the almond milk has ₹240 printed on the pack, but I was charged ₹265 for each. Was the ₹15 carry bag shown before I chose my things? Please correct the bill.',
-      hi: 'सुनिए, almond milk के पैकेट पर ₹240 छपा है, पर मुझसे हर पैकेट के ₹265 लिए गए। क्या ₹15 के थैले के बारे में सामान चुनने से पहले बताया गया था? कृपया बिल ठीक कर दीजिए।',
+      en: 'Excuse me, the almond milk has ₹267 printed on the pack, but I was charged ₹289 for each. Was the ₹15 carry bag shown before I chose my things? Please correct the bill.',
+      hi: 'सुनिए, almond milk के पैकेट पर ₹267 छपा है, पर मुझसे हर पैकेट के ₹289 लिए गए। क्या ₹15 के थैले के बारे में सामान चुनने से पहले बताया गया था? कृपया बिल ठीक कर दीजिए।',
     },
   },
 };
