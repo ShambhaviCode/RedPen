@@ -4,17 +4,18 @@ import { route, body, text } from '../lib/http.js';
 import { chat, decide, AppError } from '../lib/sarvam.js';
 import { parseJson, cleanBill } from '../lib/parse.js';
 import { scan } from '../public/js/scan.js';
-import { digits, readNumber } from '../public/js/currency.js';
+import { digits, readNumber, namesCurrency } from '../public/js/currency.js';
 
 const PROMPT = `Read this bill, receipt, invoice, order summary or checkout screen from any country. Copy exactly what is printed. Never correct a sum, even if it is wrong.
 Reply with JSON only:
-{"shop":"","date":"","country":"two-letter ISO code, from the address, phone, tax number or currency","currency":"three-letter ISO code",
+{"shop":"","date":"","country":"two-letter ISO code, from the address, phone, tax number or currency, or \"\"","currency":"three-letter ISO code, or \"\"",
 "online":true,"kind":"food|tickets|lodging|travel|shopping|subscription|restaurant|medical|other",
 "items":[{"name":"","qty":null,"rate":null,"mrp":null,"amount":0}],
 "charges":[{"name":"","percent":null,"amount":0}],
 "subtotal":null,"total":null}
 - "shop" is the name of the shop, restaurant, hotel or app, often in the first line. Always fill it in when it is printed.
 - "total" is the final amount to pay. Always fill it in when it is printed, even if everything is on one line.
+- "currency": only when a currency sign, code or name is printed. Use "" when there is none. Never guess it.
 - "online" is true for app orders, e-tickets, web bookings, order emails and checkout screens. False for a bill handed over in person.
 - items: things that were bought. One entry per printed line, repeated lines included. "qty" is how many: "2 nights x 4500" has qty 2 and rate 4500. "rate" is the price for one. "mrp" only if a maximum retail price is printed.
 - charges: every tax, tip, delivery, discount or rounding line, every fee (platform, convenience, booking, handling, service, resort, packaging), and every extra such as a donation, insurance, protection or membership. Discounts are negative.
@@ -47,15 +48,15 @@ const CHARGES = {
   other: 'Any other extra charge',
 };
 
-const ask = async (request) => cleanBill(parseJson(await chat({ temperature: 0, maxTokens: 4000, ...request })));
+const ask = async (home, request) => cleanBill(parseJson(await chat({ temperature: 0, maxTokens: 4000, ...request })), home);
 
 /** Sarvam 105B reads pasted text. If it comes back with nothing, gemma4 has a second look. */
-async function readText(pasted) {
+async function readText(pasted, home) {
   const messages = [{ role: 'user', content: `${PROMPT}\n\nThe bill:\n"""\n${pasted}\n"""` }];
-  const first = await ask({ model: 'sarvam-105b', schema: BILL, quick: true, messages }).catch((err) => err);
+  const first = await ask(home, { model: 'sarvam-105b', schema: BILL, quick: true, messages }).catch((err) => err);
   if (first.items?.length) return fill(first, pasted);
   console.error('read', 'sarvam-105b', first instanceof Error ? first.name : 'no items');
-  return fill(await ask({ model: 'gemma4', json: true, messages }), pasted);
+  return fill(await ask(home, { model: 'gemma4', json: true, messages }), pasted);
 }
 
 const TIMES = /(\d[\d.,]*)\s*(?:\p{L}+\s+)?[x×*@]\s*(?:rs\.?|inr|[₹$€£])?\s*(\d[\d.,]*\d|\d)/giu;
@@ -81,6 +82,7 @@ const PLACE = /\b(?:[Bb]ooking|[Rr]eservation|[Ss]tay|[Oo]rder|[Aa]ppointment|[P
 
 /** A name, count or total the model skipped is looked up in the text itself, in plain code. */
 function fill(bill, pasted) {
+  if (!namesCurrency(pasted)) bill.unsure = true; // the page asks, whatever the model made of it
   countAsPrinted(bill, pasted);
   if (bill.shop !== 'Your bill' && bill.total !== null) return bill;
   const seen = scan(pasted, bill.country);
@@ -98,9 +100,9 @@ const PRICED = /\p{N}|[₹$£€¥]|\b(?:hundred|thousand|lakh|rupees?|rs|dollar
 
 export const POST = route(async (request) => {
   const input = await body(request, 4_200_000);
-  const pasted = text(input.text, 9000);
+  const pasted = text(input.text, 9000), home = /^[A-Z]{2}$/.test(input.home) ? input.home : '';
   if (!pasted && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(input.image || '')) throw new AppError(400, 'Use a screenshot, photo or PDF of the bill.');
-  const bill = pasted ? await readText(pasted) : await ask({ model: 'gemma4', json: true, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: input.image } }] }] });
+  const bill = pasted ? await readText(pasted, home) : await ask(home, { model: 'gemma4', json: true, messages: [{ role: 'user', content: [{ type: 'text', text: PROMPT }, { type: 'image_url', image_url: { url: input.image } }] }] });
   // Small talk is not a bill: there has to be a price in it.
   if (!bill.items.some((i) => i.amount > 0) || (pasted && !PRICED.test(pasted))) bill.items = [];
   if (!bill.items.length) throw new AppError(422, pasted ? 'No bill found in that text. Paste the part with the items and prices.' : 'No bill found in that image. Make sure the items, fees and total are all visible.');
