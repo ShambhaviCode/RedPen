@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { scan } from '../public/js/scan.js';
 import { check } from '../public/js/check.js';
+import { PASTED } from '../public/js/samples.js';
 
 const flags = (bill) => check(bill).flags.map((f) => [f.ref, f.kind, f.amount]);
 
@@ -52,4 +53,11 @@ test('the shop is found on the same line as the date', () => {
   const shop = (first) => scan(`${first}\nVeg thali 180\nTotal 180`, 'IN').shop;
   assert.equal(shop('Tiffin Rocket, order 24 Dec 2026, Mumbai'), 'Tiffin Rocket');
   assert.equal(shop('Order date: 24 Dec 2026'), 'Your bill');
+});
+
+test('the example in the paste box holds a sum that is wrong', () => {
+  const bill = scan(PASTED, 'IN');
+  assert.equal(bill.shop, 'Green Leaf Café');
+  assert.equal(bill.total, 323.4);
+  assert.ok(flags(bill).some(([ref, kind, amount]) => ref === 'item:0' && kind === 'maths' && amount === 20));
 });
