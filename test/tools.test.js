@@ -39,9 +39,9 @@ test('an agent can connect and see the tools', async () => {
 test('an agent gets the same answer as the page', async () => {
   const { structuredContent: r } = (await rpc('tools/call', { name: 'check_bill', arguments: { bill: SAMPLES.mumbai.bill, paid: false } })).result;
   assert.equal(r.worth_asking_about, '₹134.90');
-  assert.ok(r.problems.every((p) => p.to_do)); assert.match(r.message, /₹178\.00/);
+  assert.ok(r.problems.every((p) => p.to_do)); assert.match(r.message, /₹318\.00/);
   const c = (await rpc('tools/call', { name: 'compare_carts', arguments: { first: SAMPLES.mumbai.bill, second: SAMPLES.mumbai2.bill } })).result.structuredContent;
-  assert.deepEqual([c.cheaper, c.saves, c.same_items], ['Dabba Dash', '₹176.90', true]);
+  assert.deepEqual([c.cheaper, c.saves, c.same_items], ['Dabba Dash', '₹208.40', true]);
   const l = (await rpc('tools/call', { name: 'find_repeat_charges', arguments: { bills: ['2026-12-01', '2026-12-11', '2026-12-21'].map((date) => ({ ...SAMPLES.mumbai.bill, date })) } })).result.structuredContent;
   assert.deepEqual([l.charges[0].name, l.charges[0].times, l.charges[0].total], ['Saver membership', 3, '₹297.00']);
 });

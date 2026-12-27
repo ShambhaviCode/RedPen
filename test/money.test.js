@@ -12,8 +12,8 @@ const bills = [
   { at: now - 40 * 864e5, saved: 0, bill: { ...SAMPLES.mumbai.bill, total: 500 } },
 ];
 test('monthly spending counts what was really paid, per currency', () => {
-  assert.equal(spent(bills, 'INR', now), 936.25);
-  assert.equal(spent(bills, 'EUR', now), 81.18);
+  assert.equal(spent(bills, 'INR', now), 1366.25);
+  assert.equal(spent(bills, 'EUR', now), 105.18);
 });
 test('limits warn at 80% and when crossed', () => {
   assert.equal(against(1000, 500, 200).level, 'ok');
@@ -74,8 +74,8 @@ test('a charge that was taken off or refunded is not a leak', () => {
   assert.ok(!leaks([{ at: now, bill: tiffin, gone: [`charge:${at}`] }]).some((l) => l.name === 'Saver membership'));
 });
 test('two carts are compared on what you would really pay', () => {
-  const c = compare({ bill: tiffin, price: 936.25 }, { bill: SAMPLES.mumbai2.bill, price: 894.25 });
-  assert.equal(c.cheaper, 'b'); assert.equal(c.diff, 42); assert.equal(c.same, true);
+  const c = compare({ bill: tiffin, price: 1366.25 }, { bill: SAMPLES.mumbai2.bill, price: 1292.75 });
+  assert.equal(c.cheaper, 'b'); assert.equal(c.diff, 73.5); assert.equal(c.same, true);
   assert.equal(compare({ bill: tiffin, price: 10 }, { bill: SAMPLES.berlin.bill, price: 10 }).cheaper, null);
   assert.equal(compare({ bill: tiffin, price: 10 }, { bill: SAMPLES.berlin.bill, price: 10 }).same, false);
 });

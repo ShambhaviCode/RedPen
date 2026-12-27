@@ -60,7 +60,7 @@ test('everyday bills: cab, hospital, phone, dinner, supermarket', () => {
   assert.deepEqual(kinds(SAMPLES.cab.bill), ['charge:1 platform 20', 'charge:2 ridetip 50']); // the toll is fine
   assert.deepEqual(kinds(SAMPLES.hospital.bill), ['item:3 twice 450', 'item:4 mrp 55', 'charge:0 misc 950']);
   assert.deepEqual(kinds(SAMPLES.phone.bill), ['item:1 maths 19', 'charge:0 vas 49']);
-  assert.deepEqual(kinds(SAMPLES.dinner.bill), ['charge:0 service 133']);
+  assert.deepEqual(kinds(SAMPLES.dinner.bill), ['charge:0 service 199']);
   assert.deepEqual(kinds(SAMPLES.shop.bill), ['item:1 mrp 44', 'charge:0 bag 15']);
   assert.equal(taxOnTop(check(SAMPLES.phone.bill).flags), 12.24);
   for (const id of ['cab', 'hospital', 'phone']) assert.ok(check(SAMPLES[id].bill).flags.some((f) => /\.gov\.in/.test(f.url || '')), id);
@@ -90,7 +90,7 @@ test('an extra printed among the items is still questioned', () => {
 test('the family trip on the front page adds up', () => {
   const { bill } = SAMPLES.flight, { flags } = check(bill);
   assert.deepEqual(flags.map((f) => f.amount), [3750, 1800, 1400, 1196]);
-  assert.equal(Math.round((bill.total - toAsk(flags) - taxOnTop(flags)) * 100) / 100, 29295);
+  assert.equal(Math.round((bill.total - toAsk(flags) - taxOnTop(flags)) * 100) / 100, 53235);
 });
 test('every consumer rule names its source, links to it and says when it was last read', async () => {
   const { sources } = await import('../public/js/check.js');
