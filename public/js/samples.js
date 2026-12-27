@@ -6,18 +6,18 @@ export const SAMPLES = {
     bill: {
       shop: 'Kite & Cloud Travel', date: '24 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'travel',
       items: [
-        { name: 'Bengaluru to Goa, per person', qty: 4, rate: 4250, mrp: null, amount: 17000 },
+        { name: 'Bengaluru to Goa, per person', qty: 4, rate: 9850, mrp: null, amount: 39400 },
         { name: 'Extra bag, 5 kg', qty: 2, rate: 3750, mrp: null, amount: 11250 },
         { name: 'Seats together', qty: 4, rate: 450, mrp: null, amount: 1800 },
         { name: 'Seats together', qty: 4, rate: 450, mrp: null, amount: 1800 },
-        { name: 'Vegan meals', qty: 4, rate: 400, mrp: null, amount: 1600 },
+        { name: 'Vegan meals', qty: 4, rate: 500, mrp: null, amount: 2000 },
       ],
       charges: [
         { name: 'Convenience fee', percent: null, amount: 1400 },
         { name: 'Travel insurance', percent: null, amount: 1196 },
-        { name: 'GST', percent: 5, amount: 1802.3 },
+        { name: 'GST', percent: 5, amount: 2942.3 },
       ],
-      subtotal: 33450, total: 37848.3,
+      subtotal: 56250, total: 61788.3,
     },
     verdict: {
       en: 'Two bags, for the price of three. Four seats, twice. How many of you are sitting? And insurance you never asked for.',
@@ -34,13 +34,13 @@ export const SAMPLES = {
     bill: {
       shop: 'Hop Skip Fly', date: '24 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'travel',
       items: [
-        { name: 'Bengaluru to Goa, per person', qty: 4, rate: 3850, mrp: null, amount: 15400 },
+        { name: 'Bengaluru to Goa, per person', qty: 4, rate: 9350, mrp: null, amount: 37400 },
         { name: 'Extra bag, 5 kg', qty: 2, rate: 3750, mrp: null, amount: 7500 },
         { name: 'Seats together', qty: 4, rate: 450, mrp: null, amount: 1800 },
-        { name: 'Vegan meals', qty: 4, rate: 400, mrp: null, amount: 1600 },
+        { name: 'Vegan meals', qty: 4, rate: 500, mrp: null, amount: 2000 },
       ],
-      charges: [{ name: 'GST', percent: 5, amount: 1315 }],
-      subtotal: 26300, total: 27615,
+      charges: [{ name: 'GST', percent: 5, amount: 2435 }],
+      subtotal: 48700, total: 51135,
     },
     verdict: { en: 'Same flight, same seats, no surprises at the end. I like this one.', hi: 'वही फ़्लाइट, वही सीटें, आखिर में कोई सरप्राइज़ नहीं। यह वाला मुझे पसंद है।' },
     say: { en: 'Hi, thank you, everything on this booking looks right.', hi: 'नमस्ते, धन्यवाद, इस बुकिंग में सब ठीक है।' },
@@ -50,17 +50,17 @@ export const SAMPLES = {
     bill: {
       shop: 'Dabba Dash', date: '24 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'food',
       items: [
-        { name: 'Vegetable biryani', qty: 2, rate: 275, mrp: null, amount: 550 },
-        { name: 'Tofu tikka roll', qty: 1, rate: 185, mrp: null, amount: 185 },
-        { name: 'Mango sorbet', qty: 2, rate: 75, mrp: null, amount: 150 },
+        { name: 'Vegetable biryani', qty: 2, rate: 359, mrp: null, amount: 718 },
+        { name: 'Tofu tikka roll', qty: 1, rate: 259, mrp: null, amount: 259 },
+        { name: 'Mango sorbet', qty: 2, rate: 139, mrp: null, amount: 278 },
       ],
       charges: [
-        { name: 'Delivery', percent: null, amount: 25 },
+        { name: 'Delivery', percent: null, amount: 35 },
         { name: 'Packaging', percent: null, amount: 20 },
-        { name: 'GST', percent: 5, amount: 44.25 },
+        { name: 'GST', percent: 5, amount: 62.75 },
         { name: 'Coupon FIRST80', percent: null, amount: -80 },
       ],
-      subtotal: 885, total: 894.25,
+      subtotal: 1255, total: 1292.75,
     },
   },
   mumbai: {
@@ -68,39 +68,39 @@ export const SAMPLES = {
     bill: {
       shop: 'Tiffin Rocket', date: '24 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'food',
       items: [
-        { name: 'Vegetable biryani', qty: 2, rate: 289, mrp: null, amount: 578 },
-        { name: 'Tofu tikka roll', qty: 1, rate: 189, mrp: null, amount: 189 },
-        { name: 'Mango sorbet', qty: 2, rate: 79, mrp: null, amount: 178 },
+        { name: 'Vegetable biryani', qty: 2, rate: 379, mrp: null, amount: 758 },
+        { name: 'Tofu tikka roll', qty: 1, rate: 269, mrp: null, amount: 269 },
+        { name: 'Mango sorbet', qty: 2, rate: 149, mrp: null, amount: 318 },
       ],
       charges: [
-        { name: 'Delivery', percent: null, amount: 35 },
+        { name: 'Delivery', percent: null, amount: 45 },
         { name: 'Packaging', percent: null, amount: 30 },
         { name: 'Platform fee', percent: null, amount: 14.9 },
         { name: 'Saver membership', percent: null, amount: 99 },
-        { name: 'GST', percent: 5, amount: 47.25 },
+        { name: 'GST', percent: 5, amount: 67.25 },
         { name: 'Coupon FEAST', percent: null, amount: -100 },
       ],
-      subtotal: 945, total: 1071.15,
+      subtotal: 1345, total: 1501.15,
     },
     verdict: {
-      en: 'A membership? With your biryani? I don’t remember anyone ordering that. And two mango sorbets do not cost ₹178, however good they are.',
-      hi: 'बिरयानी के साथ membership? ये किसने मँगाई? और दो मैंगो सॉर्बे ₹178 के? आम के हैं, सोने के नहीं!',
+      en: 'A membership? With your biryani? I don’t remember anyone ordering that. And two mango sorbets do not cost ₹318, however good they are.',
+      hi: 'बिरयानी के साथ membership? ये किसने मँगाई? और दो मैंगो सॉर्बे ₹318 के? आम के हैं, सोने के नहीं!',
     },
     say: {
-      en: 'Hi, please check my order. Two mango sorbets at ₹79 come to ₹158, but I was charged ₹178. There’s also a ₹99 Saver membership I don’t remember choosing. Was the ₹14.90 platform fee in the price I first saw? Please refund what’s wrong.',
-      hi: 'नमस्ते, कृपया मेरा ऑर्डर देखें। ₹79 के दो मैंगो सॉर्बे ₹158 के होते हैं, पर मुझसे ₹178 लिए गए। ₹99 की Saver membership भी जुड़ी है, जो मुझे चुनना याद नहीं। क्या ₹14.90 की प्लेटफ़ॉर्म फ़ीस शुरू में दिखाए गए दाम में थी? जो गलत है, कृपया वापस कर दें।',
-      es: 'Hola, ¿pueden revisar mi pedido? Dos sorbetes de mango a ₹79 son ₹158, pero me cobraron ₹178. También hay una membresía Saver de ₹99 que no recuerdo haber elegido. ¿La tarifa de plataforma de ₹14.90 estaba en el precio inicial? Por favor, devuélvanme lo que esté mal.',
-      fr: 'Bonjour, pouvez-vous vérifier ma commande ? Deux sorbets à la mangue à ₹79 font ₹158, mais on m’a facturé ₹178. Il y a aussi un abonnement Saver à ₹99 que je ne me souviens pas d’avoir choisi. Les ₹14.90 de frais de plateforme étaient-ils dans le prix affiché au départ ? Merci de rembourser les erreurs.',
+      en: 'Hi, please check my order. Two mango sorbets at ₹149 come to ₹298, but I was charged ₹318. There’s also a ₹99 Saver membership I don’t remember choosing. Was the ₹14.90 platform fee in the price I first saw? Please refund what’s wrong.',
+      hi: 'नमस्ते, कृपया मेरा ऑर्डर देखें। ₹149 के दो मैंगो सॉर्बे ₹298 के होते हैं, पर मुझसे ₹318 लिए गए। ₹99 की Saver membership भी जुड़ी है, जो मुझे चुनना याद नहीं। क्या ₹14.90 की प्लेटफ़ॉर्म फ़ीस शुरू में दिखाए गए दाम में थी? जो गलत है, कृपया वापस कर दें।',
+      es: 'Hola, ¿pueden revisar mi pedido? Dos sorbetes de mango a ₹149 son ₹298, pero me cobraron ₹318. También hay una membresía Saver de ₹99 que no recuerdo haber elegido. ¿La tarifa de plataforma de ₹14.90 estaba en el precio inicial? Por favor, devuélvanme lo que esté mal.',
+      fr: 'Bonjour, pouvez-vous vérifier ma commande ? Deux sorbets à la mangue à ₹149 font ₹298, mais on m’a facturé ₹318. Il y a aussi un abonnement Saver à ₹99 que je ne me souviens pas d’avoir choisi. Les ₹14.90 de frais de plateforme étaient-ils dans le prix affiché au départ ? Merci de rembourser les erreurs.',
     },
   },
   berlin: {
     bill: {
       shop: 'Weltküche Express', date: '23 Dec 2026', country: 'DE', currency: 'EUR', online: true, kind: 'food',
       items: [
-        { name: 'Falafel mezze platter', qty: 2, rate: 11.5, mrp: null, amount: 23 },
-        { name: 'Tofu pad thai', qty: 1, rate: 12.9, mrp: null, amount: 12.9 },
-        { name: 'Vegetable gyoza', qty: 2, rate: 6.8, mrp: null, amount: 13.6 },
-        { name: 'Mushroom ramen', qty: 1, rate: 13.5, mrp: null, amount: 13.5 },
+        { name: 'Falafel mezze platter', qty: 2, rate: 16.9, mrp: null, amount: 33.8 },
+        { name: 'Tofu pad thai', qty: 1, rate: 17.5, mrp: null, amount: 17.5 },
+        { name: 'Vegetable gyoza', qty: 2, rate: 8.9, mrp: null, amount: 17.8 },
+        { name: 'Mushroom ramen', qty: 1, rate: 17.9, mrp: null, amount: 17.9 },
         { name: 'Mango sticky rice', qty: 1, rate: 5.9, mrp: null, amount: 5.9 },
         { name: 'Mango sticky rice', qty: 1, rate: 5.9, mrp: null, amount: 5.9 },
       ],
@@ -109,7 +109,7 @@ export const SAMPLES = {
         { name: 'Service fee', percent: null, amount: 1.49 },
         { name: 'Order insurance', percent: null, amount: 1.99 },
       ],
-      subtotal: 74.8, total: 81.18,
+      subtotal: 98.8, total: 105.18,
     },
     verdict: {
       en: 'Insurance? For noodles? What did they think the ramen was going to do? And the mango sticky rice is here twice. I understand, but still.',
@@ -148,14 +148,14 @@ export const SAMPLES = {
     bill: {
       shop: 'Harbor Nook Hotel', date: '22 Dec 2026', country: 'US', currency: 'USD', online: true, kind: 'lodging',
       items: [
-        { name: 'Queen room, per night', qty: 3, rate: 189, mrp: null, amount: 567 },
+        { name: 'Queen room, per night', qty: 3, rate: 349, mrp: null, amount: 1047 },
         { name: 'Vegan breakfast', qty: 2, rate: 18, mrp: null, amount: 54 },
       ],
       charges: [
         { name: 'Destination fee', percent: null, amount: 105 },
-        { name: 'Taxes', percent: 14.75, amount: 107.09 },
+        { name: 'Taxes', percent: 14.75, amount: 177.89 },
       ],
-      subtotal: 621, total: 833.09,
+      subtotal: 1101, total: 1383.89,
     },
     verdict: {
       en: 'A destination fee. You’re already at the destination! And three breakfasts, for two breakfasts. Somebody was hungry.',
@@ -171,14 +171,14 @@ export const SAMPLES = {
   cab: {
     bill: {
       shop: 'Marigold Cabs', date: '21 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'travel',
-      items: [{ name: 'Airport ride, 38 km', qty: 1, rate: 842, mrp: null, amount: 842 }],
+      items: [{ name: 'Airport ride, 38 km', qty: 1, rate: 1285, mrp: null, amount: 1285 }],
       charges: [
         { name: 'Airport toll', percent: null, amount: 120 },
         { name: 'Convenience fee', percent: null, amount: 20 },
         { name: 'Advance tip', percent: null, amount: 50 },
-        { name: 'GST', percent: 5, amount: 42.1 },
+        { name: 'GST', percent: 5, amount: 64.25 },
       ],
-      subtotal: 842, total: 1074.1,
+      subtotal: 1285, total: 1539.25,
     },
     verdict: {
       en: 'A tip, before the driver has even turned the key? I clap after the show, not at the ticket window. And a convenience fee. Convenient for whom?',
@@ -193,15 +193,15 @@ export const SAMPLES = {
     bill: {
       shop: 'Neem Tree Hospital', date: '19 Dec 2026', country: 'IN', currency: 'INR', online: false, kind: 'medical',
       items: [
-        { name: 'Room, per day', qty: 2, rate: 3500, mrp: null, amount: 7000 },
-        { name: 'Doctor’s visit', qty: 2, rate: 800, mrp: null, amount: 1600 },
+        { name: 'Room, per day', qty: 2, rate: 4900, mrp: null, amount: 9800 },
+        { name: 'Doctor’s visit', qty: 2, rate: 1200, mrp: null, amount: 2400 },
         { name: 'Complete blood count', qty: 1, rate: 450, mrp: null, amount: 450 },
         { name: 'Complete blood count', qty: 1, rate: 450, mrp: null, amount: 450 },
         { name: 'Nebuliser mask', qty: 1, rate: 240, mrp: 185, amount: 240 },
-        { name: 'Medicines', qty: null, rate: null, mrp: null, amount: 1260 },
+        { name: 'Medicines', qty: null, rate: null, mrp: null, amount: 4860 },
       ],
       charges: [{ name: 'Miscellaneous', percent: null, amount: 950 }],
-      subtotal: 11000, total: 11950,
+      subtotal: 18200, total: 19150,
     },
     verdict: {
       en: 'Get well first. Then ask them this. The same blood test is here twice. Was it done twice? And what is ₹950 of miscellaneous? I have never met a miscellaneous I trusted.',
@@ -216,14 +216,14 @@ export const SAMPLES = {
     bill: {
       shop: 'Koel Mobile', date: '18 Dec 2026', country: 'IN', currency: 'INR', online: true, kind: 'subscription',
       items: [
-        { name: 'Monthly plan, 75 GB', qty: 1, rate: 499, mrp: null, amount: 499 },
+        { name: 'Monthly plan, 100 GB', qty: 1, rate: 749, mrp: null, amount: 749 },
         { name: 'Extra data, 1 GB', qty: 2, rate: 19, mrp: null, amount: 57 },
       ],
       charges: [
         { name: 'Caller tune', percent: null, amount: 49 },
-        { name: 'GST', percent: 18, amount: 108.9 },
+        { name: 'GST', percent: 18, amount: 153.9 },
       ],
-      subtotal: 556, total: 713.9,
+      subtotal: 806, total: 1008.9,
     },
     verdict: {
       en: 'A caller tune! Do you even know what your phone sings to people? And two data packs at ₹19 are ₹38, not ₹57. I can count. I live on paper.',
@@ -238,39 +238,39 @@ export const SAMPLES = {
     bill: {
       shop: 'The Copper Ladle', date: '24 Dec 2026', country: 'IN', currency: 'INR', online: false, kind: 'restaurant',
       items: [
-        { name: 'Chana masala', qty: 1, rate: 320, mrp: null, amount: 320 },
-        { name: 'Aloo gobi', qty: 1, rate: 290, mrp: null, amount: 290 },
-        { name: 'Jeera rice', qty: 2, rate: 180, mrp: null, amount: 360 },
-        { name: 'Tandoori roti', qty: 6, rate: 30, mrp: null, amount: 180 },
-        { name: 'Fresh lime soda', qty: 2, rate: 90, mrp: null, amount: 180 },
+        { name: 'Chana masala', qty: 1, rate: 425, mrp: null, amount: 425 },
+        { name: 'Aloo gobi', qty: 1, rate: 395, mrp: null, amount: 395 },
+        { name: 'Jeera rice', qty: 2, rate: 275, mrp: null, amount: 550 },
+        { name: 'Tandoori roti', qty: 6, rate: 55, mrp: null, amount: 330 },
+        { name: 'Fresh lime soda', qty: 2, rate: 145, mrp: null, amount: 290 },
       ],
       charges: [
-        { name: 'Service charge', percent: 10, amount: 133 },
-        { name: 'CGST', percent: 2.5, amount: 36.58 },
-        { name: 'SGST', percent: 2.5, amount: 36.58 },
+        { name: 'Service charge', percent: 10, amount: 199 },
+        { name: 'CGST', percent: 2.5, amount: 54.73 },
+        { name: 'SGST', percent: 2.5, amount: 54.73 },
       ],
-      subtotal: 1330, total: 1536.16,
+      subtotal: 1990, total: 2298.46,
     },
     verdict: {
       en: 'Ten percent for service, and it’s already on the bill. If the chana masala was good, leave a tip. But that is your line to write, not theirs.',
       hi: 'दस प्रतिशत service charge, और वो भी पहले से बिल में। छोले अच्छे लगे हों तो tip दीजिए, पर वो लाइन आप लिखेंगे, ये लोग नहीं।',
     },
     say: {
-      en: 'Excuse me, could you take off the ₹133 service charge, please? Paying it is my choice. Please print the bill again without it, and without the GST on it.',
-      hi: 'सुनिए, कृपया ₹133 का service charge हटा दीजिए। इसे देना मेरी मर्ज़ी है। इसके बिना, और इस पर लगे GST के बिना, बिल दोबारा निकाल दीजिए।',
+      en: 'Excuse me, could you take off the ₹199 service charge, please? Paying it is my choice. Please print the bill again without it, and without the GST on it.',
+      hi: 'सुनिए, कृपया ₹199 का service charge हटा दीजिए। इसे देना मेरी मर्ज़ी है। इसके बिना, और इस पर लगे GST के बिना, बिल दोबारा निकाल दीजिए।',
     },
   },
   shop: {
     bill: {
       shop: 'Greenleaf Mart', date: '23 Dec 2026', country: 'IN', currency: 'INR', online: false, kind: 'shopping',
       items: [
-        { name: 'Basmati rice, 5 kg', qty: 1, rate: 540, mrp: 560, amount: 540 },
+        { name: 'Basmati rice, 5 kg', qty: 1, rate: 1052, mrp: 1085, amount: 1052 },
         { name: 'Almond milk, 1 L', qty: 2, rate: 289, mrp: 267, amount: 578 },
         { name: 'Toor dal, 1 kg', qty: 2, rate: 190, mrp: 199, amount: 380 },
         { name: 'Dish soap, 500 ml', qty: 1, rate: 129, mrp: 135, amount: 129 },
       ],
       charges: [{ name: 'Carry bag', percent: null, amount: 15 }],
-      subtotal: 1627, total: 1642,
+      subtotal: 2139, total: 2154,
     },
     verdict: {
       en: 'The price is printed on the pack. Printed! In ink! I take that personally. ₹267 means ₹267. And ₹15 for a bag to carry it all home in.',
