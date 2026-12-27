@@ -87,15 +87,16 @@ function drawBill() {
   const { bill, sample } = now;
   const row = (ref, name, detail, amount, cls = '') => h('button', { class: `line ${cls}`, 'data-ref': ref, onclick: () => editLine(ref) },
     h('span', { class: 'n' }, name), h('span', { class: 'a' }, money(amount)), detail && h('small', {}, detail));
-  const country = h('select', { class: 'country', 'aria-label': 'Country, for local rules', onchange: (e) => { bill.country = e.target.value; recheck(); } },
+  const country = h('select', { class: 'country', 'aria-label': 'Country, for local rules', onchange: (e) => { bill.country = e.target.value; if (bill.unsure) bill.currency = currencyOf(bill.country); recheck(); } },
     ...ALL_COUNTRIES.map((c) => [c, countryName(c)]).sort((a, b) => a[1].localeCompare(b[1])).map(([c, n]) => h('option', { value: c }, n)));
   if (!ALL_COUNTRIES.includes(bill.country)) bill.country = env.country;
   country.value = bill.country;
-  const coin = h('select', { class: 'country', 'aria-label': 'Currency', onchange: (e) => { bill.currency = e.target.value; now.changed = true; recheck(); } }, ...CURRENCIES.map((c) => h('option', { value: c }, `${c}, ${currencyName(c)}`)));
+  const coin = h('select', { class: 'country', 'aria-label': 'Currency', onchange: (e) => { bill.currency = e.target.value; delete bill.unsure; now.changed = true; recheck(); } }, ...CURRENCIES.map((c) => h('option', { value: c }, `${c}, ${currencyName(c)}`)));
   if (!CURRENCIES.includes(bill.currency)) bill.currency = currencyOf(bill.country);
   coin.value = bill.currency;
   $('paper').replaceChildren(
-    h('header', {}, h('h2', {}, bill.shop), bill.date && h('span', { class: 'meta' }, bill.date), h('div', { class: 'where' }, country, coin)),
+    h('header', {}, h('h2', {}, bill.shop), bill.date && h('span', { class: 'meta' }, bill.date), h('div', { class: 'where' }, country, coin), bill.unsure && h('div', { class: 'which' }, h('p', {}, 'This bill doesn’t say which currency it’s in. Is this one right?'),
+      h('button', { class: 'quiet', onclick: () => { delete bill.unsure; now.changed = true; recheck(); $('paper').querySelectorAll('select')[1].focus(); } }, 'Yes, that’s right'))),
     h('hr', { class: 'rule' }),
     ...bill.items.map((i, n) => row(`item:${n}`, i.name, i.qty && i.rate ? `${i.qty} × ${money(i.rate)}` : i.qty > 1 ? `× ${i.qty}` : '', i.amount)),
     h('hr', { class: 'rule' }),
@@ -747,7 +748,7 @@ const picture = async (file) => (file.type === 'application/pdf' ? shrink(await 
 async function extract(file, words, photo) {
   // PDFs go to Document AI for their text. If that fails, the picture of the page is read instead.
   if (file?.type === 'application/pdf' && file.size < 3.9e6) words = await fetch(`api/pdf?language=${INDIAN.includes(lang) ? lang : 'en'}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }).then((r) => { env.work('pdf', r.headers.get('X-Work')); return r.ok ? r.json() : null; }).then((d) => d?.text || null).catch(() => null);
-  return (await api('read', words ? { text: words } : { image: photo })).bill;
+  return (await api('read', { ...(words ? { text: words } : { image: photo }), home: env.country })).bill;
 }
 
 // ---- A pile of bills, read in the background ------------------------------------------------

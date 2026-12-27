@@ -57,6 +57,11 @@ export function readNumber(raw, d = 2) {
 const SIGNS = { '₹': 'INR', '£': 'GBP', '€': 'EUR', '¥': 'JPY', '₩': 'KRW', '₫': 'VND', '₦': 'NGN', '₱': 'PHP', '฿': 'THB', '₪': 'ILS', '₺': 'TRY', '₽': 'RUB', '₴': 'UAH', '₸': 'KZT', '₡': 'CRC', '₲': 'PYG', '₵': 'GHS', '₭': 'LAK', '₮': 'MNT', '৳': 'BDT', '៛': 'KHR', '₾': 'GEL', '₼': 'AZN', '֏': 'AMD', R$: 'BRL', RM: 'MYR', 'zł': 'PLN', 'Kč': 'CZK' };
 const DOLLARS = new Set('USD CAD AUD NZD SGD HKD MXN ARS CLP COP TWD BBD BMD BND BSD BZD DOP FJD GYD JMD KYD LRD NAD SBD SRD TTD UYU XCD'.split(' ')), RUPEES = new Set(['INR', 'PKR', 'LKR', 'NPR', 'MUR', 'SCR']), CROWNS = new Set(['SEK', 'NOK', 'DKK', 'ISK', 'CZK', 'FOK']);
 const MONEY = new RegExp(`(?:\\b(${CURRENCIES.join('|')})|(R\\$|RM|[₹£€¥₩₫₦₱฿₪₺₽₴₸₡₲₵₭₮৳៛₾₼֏]|(?:US|CA|A|NZ|S|HK)?\\$|\\brs\\.?|\\bkr\\.?))\\s*([\\d][\\d.,'’]*)|([\\d][\\d.,'’]*)\\s*(?:(${CURRENCIES.join('|')})\\b|(€|kr\\b|zł|Kč|₫|₽|₴|₸|₺|£|\\$))`, 'giu');
+const letter = '\\p{L}\\p{M}';
+const SPOKEN = new RegExp(`(?<![${letter}])(?:rs\\.?\\s*\\p{Nd}+|rm\\s*\\p{Nd}+|rs|kr|zł|kč|rupees?|rupiah|dollars?|pounds?|euros?|yen|yuan|dirhams?|dinars?|riyals?|baht|ringgit|francs?|pesos?|reais|naira|shillings?|taka|lira|zloty|złoty|koruna|kron(?:a|or|er)|hryvnia|tenge)(?![${letter}])|रुप|रु\\.|টাকা|ரூபா|రూపా|ರೂಪಾ|രൂപ|રૂપિ|ਰੁਪ|ଟଙ୍କା|روپ`, 'iu');
+const CODED = new RegExp(`(?<![${letter}])(?:${CURRENCIES.join('|')})(?![${letter}])`, 'u');
+/** Whether a bill says which money it is in: a sign, a code, or the name of it. */
+export const namesCurrency = (text) => /\p{Sc}/u.test(text) || CODED.test(text) || SPOKEN.test(text);
 /** Every amount in a text with its currency. A bare $, Rs or kr is taken as home when that fits. */
 export function amounts(text, home = 'USD') {
   return [...text.matchAll(MONEY)].map((m) => {
