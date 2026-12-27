@@ -231,7 +231,7 @@ dialog::backdrop{background:rgba(7,32,26,.66)}
 .spike-view h2{font:520 40px/1.05 var(--display);margin-top:4px}
 .saved{font-size:20px;margin:8px 0 70px}
 @keyframes drop{from{transform:translateY(-420px) rotate(4deg)}}
-.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,140px);max-width:min(560px,calc(100vw - 32px));padding:13px 20px;border-radius:7px;background:var(--ink);color:#fff;transition:transform .25s;visibility:hidden}
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,140px);width:max-content;max-width:min(560px,calc(100vw - 32px));padding:13px 20px;border-radius:7px;background:var(--ink);color:#fff;transition:transform .25s;visibility:hidden}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 /* Saving */
 .shutter .switch{margin:0 0 clamp(14px,2.4vh,24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}.shutter .switch::before{background:#fff}.shutter .switch [aria-pressed=true]{color:var(--ink)}.side>.stage{display:grid;width:max-content;max-width:100%;margin-bottom:22px;background:#fff}
