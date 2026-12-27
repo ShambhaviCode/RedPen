@@ -27,7 +27,7 @@
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-no_framework-F7DF1E?logo=javascript&logoColor=black" />
   <img alt="Node 20.12 or later" src="https://img.shields.io/badge/Node-20.12+-5FA04E?logo=nodedotjs&logoColor=white" />
-  <img alt="149 tests passing" src="https://img.shields.io/badge/tests-149_passing-2E6A45" />
+  <img alt="150 tests passing" src="https://img.shields.io/badge/tests-150_passing-2E6A45" />
   <img alt="Nothing to install" src="https://img.shields.io/badge/packages_to_install-0-2E6A45" />
   <img alt="Live on Vercel" src="https://img.shields.io/badge/Vercel-live-000000?logo=vercel&logoColor=white" />
 </p>
@@ -124,7 +124,7 @@ Every model call goes to Sarvam, and every product does real work.
 | **Content Studio** | Speaks in your own voice, and dubs their voice notes | [`voicenote`](routes/voicenote.js) [`dub`](routes/dub.js) |
 | **Cowork** | Plans your month, and uses Red Pen as its tool | [`agents`](lib/agents.js) [`plan`](routes/plan.js) [`mcp`](routes/mcp.js) |
 
-**Checked live, not just mocked:** [`scripts/live.js`](scripts/live.js) calls the real products with your own key and writes down what each one answered. The 149 tests use a [stand-in for Sarvam](test/fake-sarvam.js), so they run anywhere for free.
+**Checked live, not just mocked:** [`scripts/live.js`](scripts/live.js) calls the real products with your own key and writes down what each one answered. The 150 tests use a [stand-in for Sarvam](test/fake-sarvam.js), so they run anywhere for free.
 
 **Indian languages:** Hindi, Bangla, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, Urdu, Nepali, Konkani, Maithili, Sanskrit, Sindhi, Kashmiri, Dogri, Bodo, Manipuri and Santali. Bills can be read aloud, and Asha can be called, in the first ten.
 
@@ -201,7 +201,7 @@ Import the repository at [vercel.com/new](https://vercel.com/new), leave the bui
 ## Quality
 
 ```bash
-npm test                  # 149 tests
+npm test                  # 150 tests
 npm run live              # calls the Sarvam products for real
 ```
 
