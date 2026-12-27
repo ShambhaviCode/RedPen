@@ -107,17 +107,6 @@ Designed phone-first and checked at six widths from a 360px phone to a 1920px de
 
 The full walk-through is in the [demo script](docs/demo.md).
 
-## What real people changed
-
-Red Pen was handed to real people with nothing explained, and readers wrote in too. Everything below was fixed within a day.
-
-| What happened | What Red Pen does now |
-| --- | --- |
-| Somebody typed an app's name and its price, and the answer was about something else | It asks **"How do you pay for it?"**: every month, every year, or not bought yet |
-| Somebody opened **Add a bill** twice and closed it again | Four made-up bills are one tap away, and the paste box can fill in an example |
-| A phone showed languages as codes, like "or" and "kok" | All 97 languages are written out by name, on every phone |
-| A reader asked what happens when a bill names no currency | It picks one from the bill's country, or yours, and asks **"Is this one right?"** |
-
 ## How Sarvam is used
 
 Every model call goes to Sarvam, and every product does real work.
