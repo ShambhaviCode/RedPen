@@ -46,7 +46,7 @@ Getting the money back is harder still. You have to find the mistake, know what 
 
 ## What Red Pen does
 
-A family of four books Bengaluru to Goa. The bill says **₹37,848.30**. Without the four charges the pen circles, it's **₹29,295.00**. That's **₹8,553.30** worth a second look, before anyone pays.
+A family of four books Bengaluru to Goa. The bill says **₹61,788.30**. Without the four charges the pen circles, it's **₹53,235.00**. That's **₹8,553.30** worth a second look, before anyone pays.
 
 | | |
 | --- | --- |
