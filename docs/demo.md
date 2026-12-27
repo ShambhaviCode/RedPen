@@ -1,5 +1,7 @@
 # A three-minute demo
 
+The finished film is here: **[youtu.be/pyKwN3-rKCw](https://youtu.be/pyKwN3-rKCw)**. To show it live, follow the steps below.
+
 Open [red-pen-chi.vercel.app](https://red-pen-chi.vercel.app) on a laptop, in English, with the sound on. Everything below uses made-up bills, so nothing private is on screen.
 
 | Time | Do this | Say this |
