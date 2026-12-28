@@ -27,8 +27,9 @@ export function factsFrom(rawBills, rawSubs) {
     const up = since(b.bill, kept, { id: b.id, at: b.at }), cash = (n) => money(n, b.bill.currency);
     if (!(up?.more > 0) || told.has(b.bill.shop)) continue;
     told.add(b.bill.shop);
-    const dearer = up.changed.filter((c) => c.diff > 0).slice(0, 3).map((c) => `${c.name} was ${cash(c.was)} and is ${cash(c.now)} now`).join('. ');
-    facts.push({ size: up.more, currency: b.bill.currency, text: `${b.bill.shop} prices: the same things cost ${cash(up.more)} more than last time. ${dearer}. A way to save: check the price at another shop first.`, do: `Compare prices before you shop at ${b.bill.shop} again.`, why: `The same things cost ${cash(up.more)} more than last time.` });
+    // One price at a time, for one of each, so the agent can't mix up two sums.
+    const dearer = up.changed.filter((c) => c.diff > 0).slice(0, 3).map((c) => `${c.name} went from ${cash(c.was)} to ${cash(c.now)}, ${cash(c.diff)} more for one`);
+    facts.push({ size: up.more, currency: b.bill.currency, text: `${b.bill.shop} prices since the last bill: ${dearer.join('. ')}. A way to save: check the price at another shop first.`, do: `Compare prices before you shop at ${b.bill.shop} again.`, why: `${dearer[0]}.` });
   }
   for (const l of leaks(bills).filter((x) => x.times > 1).slice(0, 6)) facts.push({ size: l.yearly || l.sum, currency: l.currency, text: `${l.name}: paid ${l.times} times, ${money(l.sum, l.currency)} so far.${l.yearly ? ` At this pace it is ${money(l.yearly, l.currency)} a year.` : ''} A way to stop it: ${l.tip}`, do: l.tip, why: `${l.name} has cost ${money(l.sum, l.currency)} so far.` });
   const list = Array.isArray(rawSubs) ? rawSubs : [];
