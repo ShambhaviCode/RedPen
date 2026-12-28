@@ -16,6 +16,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b3a2f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b3a2f'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='8' fill='none' stroke='%23ff5166' stroke-width='3' transform='rotate(-14 16 16)'/%3E%3C/svg%3E">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="app-192.png">
 <link rel="preload" href="fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="pen/6.webp" as="image">
 <link rel="stylesheet" href="style.css">
@@ -73,6 +75,7 @@
 <link rel="modulepreload" href="js/settings.js">
 <link rel="modulepreload" href="js/complaint.js">
 <link rel="modulepreload" href="js/findings.js">
+<link rel="modulepreload" href="js/shared.js">
 </head>
 <body data-view="home">
 
@@ -104,7 +107,7 @@
         </form>
         <p class="rival-note" id="rivalNote" hidden></p>
         <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
-        <p class="hand">No bill to hand? <button type="button" data-do="sample">Open a made-up flight booking</button> <button type="button" data-do="parts">Try every part</button></p>
+        <p class="hand">No bill to hand? <button type="button" data-do="sample">Open a made-up flight booking</button> <button type="button" data-do="parts">Try every part</button> <button type="button" id="install" hidden>Install the app</button></p>
         <ul class="quick" aria-label="Or start here"><li><button type="button" data-do="check">Check a bill</button></li><li><button type="button" data-do="charge">Understand a charge</button></li><li><button type="button" data-do="plan">Plan my money</button></li><li><button type="button" data-do="subs">Review subscriptions</button></li><li><button type="button" data-do="compare">Compare purchases</button></li><li><button type="button" data-do="ask">Ask Red Pen</button></li></ul>
       </div>
     </div>
