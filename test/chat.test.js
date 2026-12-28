@@ -65,6 +65,13 @@ test('brackets only stay in a line that came with them', async () => {
   await run('ui', { language: 'pt', lines: ['Pay'] });
   assert.doesNotMatch(last('/v2/chat/completions').body.messages[0].content, /square brackets/);
 });
+test('a label that can be read two ways travels with its meaning, and the reader gets no gender', async () => {
+  await run('ui', { language: 'mr', lines: ['Good to know', 'Pay'] });
+  const told = last('/v2/chat/completions').body.messages[0].content;
+  assert.match(told, /"Good to know" is a label for useful information/);
+  assert.doesNotMatch(told, /"Wrong sum" is/); // only the labels on this page
+  assert.match(told, /a man or a woman/);
+});
 test('a long page is translated in groups of 25', async () => {
   const lines = Array.from({ length: 60 }, (_, i) => `Label ${'abcdefghij'[i % 10]}${'abcdef'[Math.floor(i / 10)]}`), from = seen.length;
   assert.deepEqual((await run('ui', { language: 'fr', lines }))[1].lines, lines.map((l) => `«${l}»`));
