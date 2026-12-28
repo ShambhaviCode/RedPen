@@ -115,7 +115,7 @@ function draw() {
   const rest = Object.entries(all).filter(([c]) => c !== cur), sorted = [...subs].sort((a, b) => (nextRenewal(a) || '9').localeCompare(nextRenewal(b) || '9'));
   $('subsBody').replaceChildren(...[
     h('h2', {}, 'Subscriptions and budget'),
-    subs.length ? h('div', { class: 'saved' }, h('div', { class: 'sum', 'data-raw': true }, money(t.month, cur)), h('p', {}, `You pay this for subscriptions every month. In one year it adds up to ${money(t.year, cur)}.`), rest.length ? h('p', {}, `Every month you also pay ${rest.map(([c, x]) => money(x.month, c)).join(', ')}.`) : null)
+    subs.length ? h('div', { class: 'saved' }, h('div', { class: 'sum', 'data-raw': true }, money(t.month, cur)), h('p', {}, t.cut ? `You’d pay this every month after the cuts. In one year that’s ${money(t.year, cur)} instead of ${money(t.year + t.cutYear, cur)}.` : `You pay this for subscriptions every month. In one year it adds up to ${money(t.year, cur)}.`), rest.length ? h('p', {}, `Every month you also pay ${rest.map(([c, x]) => money(x.month, c)).join(', ')}.`) : null)
       : h('p', { class: 'saved' }, 'Apps, streaming, cloud storage, the gym. Add them once and see what they cost in a year.'),
     t.cut ? h('p', { class: 'cut-line' }, t.cut === 1 ? `If you cancel it, you save ${money(t.cutYear, cur)} every year.` : `If you cancel these ${t.cut}, you save ${money(t.cutYear, cur)} every year.`) : null,
     adder(),
