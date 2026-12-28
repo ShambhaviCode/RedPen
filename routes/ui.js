@@ -9,7 +9,7 @@ const marks = (s) => (s.match(/\{\d\}/g) || []).sort().join();
 const intact = (line, said) => marks(said) === marks(line) && (!line.includes('[') || /^[^[\]]*\[[^[\]]+\][^[\]]*$/.test(said));
 const plain = (s) => s.toLowerCase().replace(/[‘’]/g, "'").replace(/\s+/g, ' ').trim();
 
-// Short labels that can be read two ways travel with their meaning. "Good to know" once came back as "pleased to hear it".
+// Short labels travel with their meaning, so they read naturally in every language.
 export const MEANS = {
   'Good to know': 'a label for useful information about the bill, when nothing is wrong',
   'Worth questioning': 'a label for a charge the person may want to ask the shop about; it is not proven wrong',
