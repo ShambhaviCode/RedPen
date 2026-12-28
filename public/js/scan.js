@@ -16,6 +16,8 @@ const HOME = { INR: 'IN', GBP: 'GB', USD: 'US', EUR: 'IE', MXN: 'MX', BRL: 'BR',
 const KINDS = [['tickets', /\b(?:(?:e-?)?tickets?|concert|gig|cinema|movie|seats?)\b/i], ['lodging', /\b(?:hotel|nights?|resort|hostel|room)\b/i], ['food', /\b(?:restaurant|cafe|kitchen|delivery|dine|meal)\b/i], ['subscription', /\b(?:subscription|monthly plan|annual plan)\b/i]];
 const NUMBER = '\\d(?:[\\d.,\'’\\u00a0]*\\d)?', SIGN = `(?:(?<!\\p{L})(?:${CURRENCIES.join('|')}|R[sS]\\.?|R\\$|RM|kr\\.?)\\s?|[^\\p{L}\\p{M}\\p{N}\\s.,()+=*×%-]\\s?)?`;
 
+/** Is this line a sum of the others? 'subtotal', 'total' or ''. */
+export const sumLine = (name) => (SUBTOTAL.test(name) ? 'subtotal' : TOTAL.test(name) && !isCharge(name) ? 'total' : '');
 const isCharge = (name) => CHARGE.test(name) || TAXED.test(name) || CUT.test(name) || EXTRA.test(name);
 const COLUMNS = new RegExp(`\\s(${NUMBER})\\s+${SIGN}(${NUMBER})$`, 'u'), EACH = new RegExp(`\\s(@?)\\s*${SIGN}(${NUMBER})$`, 'u'), COUNTED = /^(\d{1,3})\s*[x×*]?\s+(?=\p{L})/iu;
 
