@@ -126,7 +126,9 @@ async function printBill(mine) {
       frames.push({ transform: at, offset: a }, { transform: at, offset: b });
     });
     frames.at(-1).transform = 'translateY(0)';
-    await paper.animate(frames, { duration: Math.min(1300, 85 * stops.length), easing: 'linear' }).finished.catch(() => {});
+    const duration = Math.min(1300, 85 * stops.length);
+    // In a hidden tab the paper doesn't wait to be seen.
+    await Promise.race([paper.animate(frames, { duration, easing: 'linear' }).finished.catch(() => {}), wait(duration + 400)]);
   }
   if (mine !== job) return;
   $('printer').classList.remove('busy');
@@ -716,6 +718,12 @@ onOpen('money', () => $('moneyBody').replaceChildren(...[goalBox(refresh), budge
 onOpen('settings', () => drawSettings({ place: () => $('place').click(), voice: switchVoice, voiceOn: wantsVoice }));
 
 // ---- Starting -------------------------------------------------------------------------------
+/** The person's own picture, clipped to the bill. */
+function pin(photo) {
+  $('photoClip').hidden = !photo;
+  $('window').parentElement.classList.toggle('has-photo', Boolean(photo));
+  if (photo) document.querySelectorAll('#photoClip img,#photoView img').forEach((i) => { i.src = photo; });
+}
 async function start({ id, bill, sample = null, photo = null, changed = false, stage: when = stage, again = false }) {
   if (comparing && !rival && !sample) {
     comparing = false;
@@ -734,9 +742,7 @@ async function start({ id, bill, sample = null, photo = null, changed = false, s
   await ready;
   if (mine !== job) return;
   if (SAMPLES[sample]) newSlip(live ? 'sample' : 'demo'); else if (again) newSlip('again');
-  $('photoClip').hidden = !photo;
-  $('window').parentElement.classList.toggle('has-photo', Boolean(photo));
-  if (photo) document.querySelectorAll('#photoClip img,#photoView img').forEach((i) => { i.src = photo; });
+  pin(now.photo);
   drawBill();
   $('window').classList.remove('done');
   $('paper').style.visibility = 'hidden';
@@ -755,7 +761,7 @@ const picture = async (file) => (file.type === 'application/pdf' ? shrink(await 
 async function extract(file, words, photo) {
   // PDFs go to Document AI for their text. If that fails, the picture of the page is read instead.
   if (file?.type === 'application/pdf' && file.size < 3.9e6) words = await fetch(`api/pdf?language=${INDIAN.includes(lang) ? lang : 'en'}`, { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }).then((r) => { env.work('pdf', r.headers.get('X-Work')); return r.ok ? r.json() : null; }).then((d) => d?.text || null).catch(() => null);
-  return (await api('read', { ...(words ? { text: words } : { image: photo }), home: env.country })).bill;
+  return (await api('read', { ...(words ? { text: words } : { image: await photo }), home: env.country })).bill;
 }
 
 // ---- A pile of bills, read in the background ------------------------------------------------
@@ -816,18 +822,17 @@ async function readBill(source, made = source === PASTED) {
   const mine = ++job;
   hush();
   newSlip('own');
-  let photo = null, words = file ? null : source;
-  if (file) {
-    try { photo = await picture(file); } catch { return toast('That file could not be opened. Try a screenshot instead.', true); }
-  }
-  if (mine !== job) return;
+  // The screen changes at once. A PDF is read while its picture is still being made.
+  let photo = null;
+  const words = file ? null : source, making = file ? picture(file).catch(() => { throw new Error('That file could not be opened. Try a screenshot instead.'); }) : null;
+  const lay = () => $('paper').replaceChildren(photo ? h('img', { src: photo, alt: 'The bill being read' }) : h('pre', { 'data-raw': true }, words ? words.slice(0, 1500) : file.name));
+  making?.then((p) => { photo = p; if (mine === job) lay(); }).catch(() => {});
   stop();
   // The person's own bill lies on the counter while it is read.
   $('paper').classList.add('preview');
   $('paper').style.visibility = '';
-  $('paper').replaceChildren(photo ? h('img', { src: photo, alt: 'The bill being read' }) : h('pre', {}, words.slice(0, 1500)));
+  lay();
   $('photoClip').hidden = true;
-  if (photo) document.querySelectorAll('#photoClip img,#photoView img').forEach((i) => { i.src = photo; });
   $('window').classList.remove('done');
   $('printer').classList.remove('away');
   $('printer').classList.add('busy');
@@ -837,8 +842,10 @@ async function readBill(source, made = source === PASTED) {
   if (innerWidth <= 900) scrollTo(0, 0);
   view('counter');
   try {
-    const bill = await extract(file, words, photo);
-    if (mine === job) start({ id: `b${Date.now()}`, bill, photo, sample });
+    const bill = await extract(file, words, isPdf ? making : await making), id = `b${Date.now()}`;
+    if (mine !== job) return;
+    start({ id, bill, photo, sample });
+    if (!photo) making?.then((p) => { if (now?.id === id) { now.photo = p; pin(p); } }).catch(() => {});
   } catch (err) {
     if (mine !== job) return;
     // Sarvam is busy, out of credits, offline or found nothing. Pasted text can still be read here.
