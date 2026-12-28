@@ -17,6 +17,14 @@ test('the facts are worked out in code, biggest first', () => {
   assert.ok(facts.some((f) => /Koel Mobile bill: it has ₹80\.24/.test(f.text)));
   assert.deepEqual(factsFrom([{ ...bills[0], saved: 80.24 }], []), []); // that one is already sorted out
 });
+test('prices that went up are a fact for the plan, once for each shop', () => {
+  const at = (date, price, day) => ({ at: day * 864e5, bill: { shop: 'Banyan Grocers', date, country: 'IN', currency: 'INR', kind: 'shopping', items: [{ name: 'Toor dal 1 kg', qty: 2, rate: price, amount: price * 2 }], charges: [], subtotal: null, total: price * 2 } });
+  const facts = factsFrom([at('28 Oct 2026', 140, 1), at('28 Nov 2026', 148, 2), at('26 Dec 2026', 165, 3)], []);
+  assert.equal(facts.length, 1);
+  assert.match(facts[0].text, /cost ₹34\.00 more than last time\. Toor dal 1 kg was ₹148\.00 and is ₹165\.00 now/);
+  assert.equal(facts[0].do, 'Compare prices before you shop at Banyan Grocers again.');
+  assert.deepEqual(factsFrom([at('28 Nov 2026', 165, 2), at('26 Dec 2026', 148, 3)], []), []); // cheaper needs no plan
+});
 test('the agent is made once, put live, then reused', async () => {
   const one = await ask({ bills, subs }), two = await ask({ bills, subs });
   assert.deepEqual([one.status, one.by, one.steps.length, two.by], [200, 'agent', 3, 'agent']);
