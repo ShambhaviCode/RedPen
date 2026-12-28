@@ -90,8 +90,11 @@ export function summary(bills, now = Date.now()) {
   return out;
 }
 
-/** Reads the amount taken from a bank or UPI message, in any currency. Balances and limits are ignored. */
+/** A one-time password is sent before a payment, so nothing has been taken yet. "Never share your OTP" at the end of a real debit message is not one. */
+const ONE_TIME = /\b(?:otp|one[- ]time (?:password|code))\b[^.\n]{0,24}?(?:\bis\b|:)\s*\d{4,8}\b|(?<![\d.,])\d{4,8} is (?:your |the )?(?:\w+ )?(?:otp|one[- ]time (?:password|code))\b/i;
+/** Reads the amount taken from a bank or UPI message, in any currency. Balances, limits and one-time passwords are ignored. */
 export function parseDebit(text, home = 'INR') {
+  if (ONE_TIME.test(text)) return null;
   const found = [];
   for (const { amount, currency, at, end } of amounts(text, home)) {
     const before = text.slice(Math.max(0, at - 34), at).toLowerCase(), after = text.slice(at, end + 45).toLowerCase();

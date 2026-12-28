@@ -28,12 +28,14 @@ export function looksLikeBill(text) {
 }
 
 const NOT_A_THING = /\b(?:i|we|my|our|you|your|he|she|they|it|at|in|on|to|by|from|for|of|was|were|am|is|are|a|per|every|and|or|than|off|percent)\b|[%?？\n]/i;
+/** A capital to start with, unless the name brings its own: gym is Gym, and iPhone stays iPhone. */
+const named = (s) => (/^\p{Ll}+(?!\p{L})/u.test(s) ? s[0].toUpperCase() + s.slice(1) : s);
 /** "AI app 1,999" is a thing and what it costs, and nothing else. Which of the two it is, a plan or a purchase, only the person knows. */
 export function nameAndPrice(text, home = 'INR') {
   const m = String(text ?? '').trim().match(/^(\p{L}[\p{L}\p{M}\p{N}'’&+.\- ]{1,48}?)[\s:=-]+((?:[₹$£€¥]|rs\.?|inr|usd|eur|gbp|aed|sgd|aud|cad)?\s*\p{Nd}[\p{Nd},.]*)\s*(?:\/-)?$/iu);
   if (!m || NOT_A_THING.test(m[1]) || ASKS.test(text) || PAPER.test(m[1])) return null;
   const { currency, amount } = amounts(m[2], home)[0] || { currency: home, amount: readNumber(m[2], digits(home)) };
-  return amount >= 1 && (amounts(m[2], '?')[0] || amount >= 40) ? { name: m[1][0].toUpperCase() + m[1].slice(1), amount, currency } : null; // "Room 24" is not a price
+  return amount >= 1 && (amounts(m[2], '?')[0] || amount >= 40) ? { name: named(m[1]), amount, currency } : null; // "Room 24" is not a price
 }
 
 const SUMS = ['emi', 'discount', 'tax', 'unit_price', 'debt'];
