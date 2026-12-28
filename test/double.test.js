@@ -1,0 +1,41 @@
+// The second look at what the model read. The wrong readings here are real ones, from a run on 28 December.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { double, tidy } from '../lib/double.js';
+import { check } from '../public/js/check.js';
+
+const bill = (items, charges, subtotal, total, currency = 'INR') => ({ shop: 'Lotus Bowl', country: 'IN', currency, items: items.map(([name, qty, rate, amount]) => ({ name, qty, rate, mrp: null, amount })), charges: charges.map(([name, percent, amount]) => ({ name, percent, amount })), subtotal, total });
+const proven = (b) => check(b).flags.filter((f) => ['maths', 'twice'].includes(f.kind)).map((f) => f.amount);
+
+test('a misread amount is put right from its own line', () => {
+  const text = 'Lotus Bowl\nCoconut water 1 x ₹60 = ₹60\nVeg momos 2 x ₹110 = ₹220\nLemon rice 3 x ₹95 = ₹285\nSubtotal ₹565\nGST 5% ₹58.25\nTotal ₹623.25';
+  const read = double(bill([['Coconut water', 1, 60, 60], ['Veg momos', 2, 110, 220], ['Lemon rice', 3, 95, 220]], [['GST', 5, 58.25]], 565, 623.25), text);
+  assert.equal(read.items[2].amount, 285);
+  assert.deepEqual(proven(read), [30]);
+});
+
+test('a misread price is put right, and a wrong sum on the bill stays wrong', () => {
+  const text = 'Lotus Bowl\nItem  Qty  Rate  Amount\nVeg momos  1  Rs 110  Rs 140\nLemon rice  2  Rs 95  Rs 190\nTomato soup  3  Rs 85  Rs 255\nTotal Rs 585';
+  const read = double(bill([['Veg momos', 1, 110, 140], ['Lemon rice', 2, 95, 190], ['Tomato soup', 3, 80, 255]], [], null, 585), text);
+  assert.equal(read.items[2].rate, 85);
+  assert.deepEqual(proven(read), [30]);
+});
+
+test('totals listed as charges become totals, in any language', () => {
+  const tamil = tidy(bill([['Masala dosa', 1, 120, 120]], [['ஜிஎஸ்டி', 5, 6], ['மொத்தம் ₹156', null, 156]], null, null));
+  assert.deepEqual([tamil.total, tamil.charges.length], [156, 1]);
+  const german = tidy(bill([['Suppe', 1, 6, 6]], [['MwSt', 5, 0.3], ['Zwischensumme', null, 6], ['Gesamt', null, 7.8]], null, null, 'EUR'));
+  assert.deepEqual([german.subtotal, german.total, german.charges.length], [6, 7.8, 1]);
+  assert.equal(tidy(bill([['Dosa', 1, 90, 90]], [['GST @5%', null, 4.5]], 90, 94.5)).charges[0].percent, 5);
+});
+
+test('a number that is printed on the line is left as the model read it', () => {
+  const text = 'Lotus Bowl\nVeg wrap ₹240 (was ₹300)\nLemon soda 2 x ₹45 = ₹90\nTotal ₹330';
+  const read = double(bill([['Veg wrap', null, null, 240], ['Lemon soda', 2, 45, 90]], [], null, 330), text);
+  assert.deepEqual([read.items[0].amount, read.total], [240, 330]);
+});
+
+test('an item the text spreads over two lines is left alone', () => {
+  const text = 'Lotus Bowl\nMasala dosa\n₹120\nTotal ₹120';
+  assert.equal(double(bill([['Masala dosa', 1, 120, 120]], [], null, 120), text).items[0].amount, 120);
+});
