@@ -1,8 +1,9 @@
-// The second look at what the model read. The wrong readings here are real ones, from a run on 28 December.
+// The second look at every bill: each number ends up as it is printed.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { double, tidy } from '../lib/double.js';
 import { check } from '../public/js/check.js';
+import { cleanBill } from '../lib/parse.js';
 
 const bill = (items, charges, subtotal, total, currency = 'INR') => ({ shop: 'Lotus Bowl', country: 'IN', currency, items: items.map(([name, qty, rate, amount]) => ({ name, qty, rate, mrp: null, amount })), charges: charges.map(([name, percent, amount]) => ({ name, percent, amount })), subtotal, total });
 const proven = (b) => check(b).flags.filter((f) => ['maths', 'twice'].includes(f.kind)).map((f) => f.amount);
@@ -34,6 +35,15 @@ test('a total taken from the wrong line is put right when the printed sums agree
   assert.deepEqual([read.items[0].name, read.subtotal, read.total], ['Tofu wrap', 405, 425.25]);
   // A bill whose own sums disagree keeps what is printed, so the check can point it out.
   assert.equal(double(bill([['Tofu wrap', 2, 185, 370], ['Ginger tea', 1, 35, 35]], [['GST', 5, 20.25]], 405, 455.25), text.replace('425.25', '455.25')).total, 455.25);
+});
+
+test('an extra that moved out of the items takes its share of the subtotal along', () => {
+  // The broadband invoice from "Try every part": the caller tunes are an extra, and only the tax is wrong.
+  const text = 'Nimbus Broadband\nFibre plan, 200 Mbps, one month ₹799.00\nRouter rental ₹100.00\nCaller tunes pack ₹49.00\nSubtotal ₹948.00\nPaper bill fee ₹50.00\nGST 18% ₹197.64\nTotal ₹1,195.64';
+  const raw = { shop: 'Nimbus Broadband', country: 'IN', currency: 'INR', kind: 'subscription', items: [['Fibre plan, 200 Mbps, one month', 799], ['Router rental', 100], ['Caller tunes pack', 49]].map(([name, amount]) => ({ name, qty: 1, rate: amount, amount })), charges: [{ name: 'Paper bill fee', amount: 50 }, { name: 'GST', percent: 18, amount: 197.64 }], subtotal: 948, total: 1195.64 };
+  const read = double(tidy(cleanBill(raw)), text), flags = check(read).flags;
+  assert.deepEqual([read.items.length, read.subtotal, read.total], [2, 899, 1195.64]);
+  assert.deepEqual(flags.filter((f) => f.grade === 'sum' || f.kind === 'maths').map((f) => f.amount), [18]);
 });
 
 test('a count and a price inside the name move to their own fields', () => {
