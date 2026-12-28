@@ -28,6 +28,13 @@ test('a price taken for the amount, and a count that was skipped, are put right'
   assert.deepEqual([dots.items[0].qty, dots.items[0].rate], [3, 140]);
 });
 
+test('a count and a price inside the name move to their own fields', () => {
+  const names = (rows) => tidy(bill(rows, [], null, 0)).items.map((i) => [i.name, i.qty, i.rate]);
+  assert.deepEqual(names([['Brown rice 1 kg 2 x ₹95', 2, 95, 190], ['Idli (3 x 40)', null, null, 120], ['2 x Filter coffee', 2, 40, 80], ['Lime soda x 2', 2, null, 90]]), [['Brown rice 1 kg', 2, 95], ['Idli', 3, 40], ['Filter coffee', 2, 40], ['Lime soda', 2, null]]);
+  // A name that only looks like a sum stays as it is.
+  assert.deepEqual(names([['Tiles 2 x 4', 1, 300, 300], ['Notebook x 5 pack', 1, 90, 90], ['7 x 24 support', 1, 99, 99]]).map((x) => x[0]), ['Tiles 2 x 4', 'Notebook x 5 pack', '7 x 24 support']);
+});
+
 test('totals listed as charges become totals, in any language', () => {
   const tamil = tidy(bill([['Masala dosa', 1, 120, 120]], [['ஜிஎஸ்டி', 5, 6], ['மொத்தம் ₹156', null, 156]], null, null));
   assert.deepEqual([tamil.total, tamil.charges.length], [156, 1]);
