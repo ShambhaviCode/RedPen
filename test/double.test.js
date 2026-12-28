@@ -21,6 +21,13 @@ test('a misread price is put right, and a wrong sum on the bill stays wrong', ()
   assert.deepEqual(proven(read), [30]);
 });
 
+test('a price taken for the amount, and a count that was skipped, are put right', () => {
+  const euros = double(bill([['Veg momos', 1, 5.5, 5.5], ['Tomato soup', 3, 4.25, 4.25]], [], null, 18.25, 'EUR'), 'Lotus Bowl\nVeg momos 1 x €5,50 = €5,50\nTomato soup 3 x €4,25 = €12,75\nGesamt €18,25');
+  assert.deepEqual([euros.items[1].amount, proven(euros)], [12.75, []]);
+  const dots = double(bill([['Fruit bowl', null, null, 420]], [], null, 420), 'Lotus Bowl\nFruit bowl 3 x ₹140 ........ ₹420\nTotal ₹420');
+  assert.deepEqual([dots.items[0].qty, dots.items[0].rate], [3, 140]);
+});
+
 test('totals listed as charges become totals, in any language', () => {
   const tamil = tidy(bill([['Masala dosa', 1, 120, 120]], [['ஜிஎஸ்டி', 5, 6], ['மொத்தம் ₹156', null, 156]], null, null));
   assert.deepEqual([tamil.total, tamil.charges.length], [156, 1]);
