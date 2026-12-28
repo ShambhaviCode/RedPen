@@ -21,7 +21,8 @@ test('prices that went up are a fact for the plan, once for each shop', () => {
   const at = (date, price, day) => ({ at: day * 864e5, bill: { shop: 'Banyan Grocers', date, country: 'IN', currency: 'INR', kind: 'shopping', items: [{ name: 'Toor dal 1 kg', qty: 2, rate: price, amount: price * 2 }], charges: [], subtotal: null, total: price * 2 } });
   const facts = factsFrom([at('28 Oct 2026', 140, 1), at('28 Nov 2026', 148, 2), at('26 Dec 2026', 165, 3)], []);
   assert.equal(facts.length, 1);
-  assert.match(facts[0].text, /cost ₹34\.00 more than last time\. Toor dal 1 kg was ₹148\.00 and is ₹165\.00 now/);
+  assert.match(facts[0].text, /Toor dal 1 kg went from ₹148\.00 to ₹165\.00, ₹17\.00 more for one/);
+  assert.doesNotMatch(facts[0].text, /34/); // two were bought, and mixing the two sums would mislead
   assert.equal(facts[0].do, 'Compare prices before you shop at Banyan Grocers again.');
   assert.deepEqual(factsFrom([at('28 Nov 2026', 165, 2), at('26 Dec 2026', 148, 3)], []), []); // cheaper needs no plan
 });
