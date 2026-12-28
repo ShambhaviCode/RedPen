@@ -70,6 +70,9 @@ test('another voice model is a private setting, with the public voices behind it
   process.env.SARVAM_TTS_MODEL = 'some-voice';
   assert.ok((await run('speak', { language: 'hi', text: 'नमस्ते', mood: 'firm' }))[1].audio);
   assert.deepEqual([last('/text-to-speech').body.model, last('/text-to-speech').body.text], ['some-voice', '<angry>नमस्ते']);
+  // Plain words go to the fast voice, so reading a bill aloud never waits for an actor.
+  assert.ok((await run('speak', { language: 'hi', text: 'आपका बिल तैयार है।' }))[1].audio);
+  assert.equal(last('/text-to-speech').body.model, 'bulbul:v4-flash');
   process.env.SARVAM_TTS_MODEL = 'refused-voice';
   assert.ok((await run('speak', { language: 'hi', text: '<happy>नमस्ते [LAUGH]' }))[1].audio);
   assert.deepEqual([last('/text-to-speech').body.model, last('/text-to-speech').body.text], ['bulbul:v4-flash', 'नमस्ते']);
