@@ -13,6 +13,7 @@
 
 <p align="center">
   <a href="https://red-pen-chi.vercel.app"><b>Open the live app →</b></a> ·
+  <a href="https://youtu.be/pyKwN3-rKCw"><b>Watch the demo →</b></a> ·
  <a href="#architecture">Architecture</a> ·
   <a href="#how-sarvam-is-used">How Sarvam is used</a>
 </p>
@@ -232,7 +233,7 @@ npm run live              # calls the Sarvam products for real
 
 ## Documentation
 
- [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
+[Demo script](docs/demo.md) · [Set up the Cowork agent](cowork/README.md) · [Set up the voice agent](voice-agent/README.md)
 
 <sub>The pen is modelled in [three.js](https://github.com/mrdoob/three.js). Red Pen also uses [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator), [PDF.js](https://github.com/mozilla/pdf.js) and [ExchangeRate-API](https://www.exchangerate-api.com). Sample bills and companies are made up.</sub>
 
