@@ -28,6 +28,14 @@ test('a price taken for the amount, and a count that was skipped, are put right'
   assert.deepEqual([dots.items[0].qty, dots.items[0].rate], [3, 140]);
 });
 
+test('a total taken from the wrong line is put right when the printed sums agree', () => {
+  const text = 'Teak and Thyme\nTofu wrap 2 x ₹185 = ₹370\nGinger tea 1 x ₹35 = ₹35\nSubtotal ₹405\nGST 5% ₹20.25\nTotal ₹425.25';
+  const read = double(bill([['Tofu wrap 2 x', 2, 185, 370], ['Ginger tea', 1, 35, 35]], [['GST', 5, 20.25]], 405, 405), text);
+  assert.deepEqual([read.items[0].name, read.subtotal, read.total], ['Tofu wrap', 405, 425.25]);
+  // A bill whose own sums disagree keeps what is printed, so the check can point it out.
+  assert.equal(double(bill([['Tofu wrap', 2, 185, 370], ['Ginger tea', 1, 35, 35]], [['GST', 5, 20.25]], 405, 455.25), text.replace('425.25', '455.25')).total, 455.25);
+});
+
 test('a count and a price inside the name move to their own fields', () => {
   const names = (rows) => tidy(bill(rows, [], null, 0)).items.map((i) => [i.name, i.qty, i.rate]);
   assert.deepEqual(names([['Brown rice 1 kg 2 x ₹95', 2, 95, 190], ['Idli (3 x 40)', null, null, 120], ['2 x Filter coffee', 2, 40, 80], ['Lime soda x 2', 2, null, 90]]), [['Brown rice 1 kg', 2, 95], ['Idli', 3, 40], ['Filter coffee', 2, 40], ['Lime soda', 2, null]]);
