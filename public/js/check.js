@@ -60,7 +60,7 @@ function special(bill, c) {
 const TYPES = [
   ['discount', /discount|coupon|offer|promo|descuento|desconto|remise|rabatt|sconto/i],
   ['rounding', /round|redond|arrond/i],
-  ['tax', /\b(tax(?:es)?|vat|[csiu]?gst|hst|pst|iva|tva|mwst|icms|cess|impuesto|imposto)\b|税/i],
+  ['tax', /\b(tax(?:es)?|vat|[csiu]?gst|hst|pst|iva|tva|mwst|icms|cess|impuesto|imposto)\b|税|जी\s?एस\s?टी|टैक्स|জিএসটি|ট্যাক্স|ஜி\s?எஸ்\s?டி|வரி|జీ\s?ఎస్\s?టీ|పన్ను|ಜಿಎಸ್\u200c?ಟಿ|ತೆರಿಗೆ|ജി\s?എസ്\s?ടി|നികുതി|જીએસટી|ટેક્સ|ਜੀਐਸਟੀ|ਟੈਕਸ|ଜିଏସଟି/i],
   ['service', /service|servicio|servi[cç]o|servizio|gratuity|\btip\b|propina|gorjeta|pourboire|bedienung|staff (?:contribution|welfare)|\bs\.? ?c\.?$/i],
   ['cover', /cover|couvert|coperto|cubierto|bread|\bpan\b|\bpain\b/i],
   ['bag', /\bbag|sacola|bolsa|\bsac\b/i],
@@ -100,7 +100,7 @@ export function extrasApart(bill) {
 }
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
-const key = (name) => name.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const key = (name) => name.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 
 /**
  * Returns { flags, itemsTotal }.
