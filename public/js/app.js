@@ -38,6 +38,7 @@ import { crew, newSlip } from './crew.js';
 import { scan } from './scan.js';
 import { setupGuide, tell, quiet, greetAgain, voiceOn, switchVoice, wantsVoice } from './guide.js';
 import * as spike from './spike.js';
+import { setupInstall, takeShared } from './shared.js';
 
 const dir = (l) => (isRtl(l) ? 'rtl' : 'ltr');
 firstPlace();
@@ -978,6 +979,16 @@ const TRY = {
 };
 const openParts = () => { go('bills'); scrollToPart($('parts')); };
 if (location.hash === '#parts') ready.then(openParts); // a link straight to the list
+/** A bill that another app shared to Red Pen is read like one added here. */
+async function openShared() {
+  history.replaceState(null, '', location.pathname);
+  const { files, words } = await takeShared().catch(() => ({ files: [], words: '' }));
+  if (files.length > 1) return readMany(files);
+  if (files.length || words) return readBill(files[0] || words);
+  toast('There was nothing to read in that. Try sharing the picture or the PDF itself.', true);
+}
+if (location.hash === '#shared') ready.then(openShared);
+setupInstall($('install'), toast);
 for (const b of document.querySelectorAll('[data-part]')) b.onclick = async () => {
   b.disabled = true;
   try { await TRY[b.dataset.part](); } catch { toast('That didn’t load. Check your connection and try again.', true); }
