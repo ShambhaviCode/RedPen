@@ -19,7 +19,7 @@ export function finding(f, i, { words, code, dir, money, todo, controls, onmouse
   const known = f.expected !== null;
   return h('li', { dir, class: `is-${f.grade}${f.fine ? ' off' : ''}`, onmouseenter, onmouseleave },
     h('span', { class: 'no' }, String(i + 1)), h('span', { class: 'grade', lang: 'en' }, f.fine ? 'You said it’s fine' : GRADES[f.grade]), h('b', { lang: code }, words?.[0] || f.title),
-    h('dl', { class: 'sides' }, cell('Charged', money(f.charged)), known ? cell('Should be', money(f.expected)) : cell('Should be', f.amount > 0 ? 'Only you know what you chose' : 'Nothing to correct', false), known ? cell('Difference', money(f.amount)) : null),
+    h('dl', { class: 'sides' }, cell('Charged', money(f.charged)), known ? cell('Should be', money(f.expected)) : cell('Should be', f.amount > 0 ? 'The bill can’t show what you chose' : 'Nothing to correct', false), known ? cell('Difference', money(f.amount)) : null),
     h('p', { lang: code }, words?.[1] || f.why),
     h('p', { class: 'src' }, f.line ? h('span', {}, `Line ${f.line} on the bill. `) : null, h('span', {}, `${f.sure}.`), f.url ? ' ' : null, f.url ? h('a', { href: f.url, target: '_blank', rel: 'noopener', lang: 'en', dir: 'ltr' }, f.rule) : null, f.checked ? h('span', {}, ` Source last read on ${f.checked}.`) : null),
     todo ? h('p', { class: 'step' }, todo) : null, controls);
@@ -34,14 +34,14 @@ export function sinceBox(r, { money, onCompare }) {
   if (!r) return '';
   const row = (name, side, text, shop) => h('li', {}, h('b', { 'data-raw': true }, name), h('span', { class: 'num', 'data-raw': true }, side), h('p', {}, text), shop ? h('p', {}, h('span', {}, 'Other shop:'), ' ', h('span', { 'data-raw': true }, shop)) : null);
   const up = r.changed.filter((c) => c.diff > 0), down = r.changed.filter((c) => c.diff < 0), extra = up.length + r.fresh.length;
-  return h('section', { class: 'leaks since' }, h('h2', {}, 'Since your last bill'),
+  return h('section', { class: 'leaks since' }, h('h2', {}, 'What changed since last time'),
     r.twin ? h('p', { class: 'limit-line near' }, 'You added this same bill before. If you paid it twice, ask for one of them back.') : null,
     up.length ? h('p', {}, `The same things cost ${money(r.more)} more on this bill than last time.`) : null,
     r.changed.length || r.fresh.length ? h('ul', {},
       ...up.slice(0, 6).map((c) => row(c.name, `+${money(c.more)}`, `${money(c.was)} last time, ${money(c.now)} now.`, c.shop)),
-      ...r.fresh.slice(0, 4).map((c) => row(c.name, `+${money(c.amount)}`, 'This charge wasn’t on your last bill here.')),
+      ...r.fresh.slice(0, 4).map((c) => row(c.name, `+${money(c.amount)}`, 'This charge wasn’t on your last bill from this shop.')),
       ...down.slice(0, 3).map((c) => row(c.name, `−${money(-c.more)}`, `${money(c.was)} last time, ${money(c.now)} now.`, c.shop))) : null,
-    r.day && (r.changed.length || r.fresh.length) ? h('p', { class: 'fine' }, h('span', {}, 'Your last bill here:'), ' ', h('span', { 'data-raw': true }, day(r.day))) : null,
+    r.day && (r.changed.length || r.fresh.length) ? h('p', { class: 'fine' }, h('span', {}, 'Last bill from this shop:'), ' ', h('span', { 'data-raw': true }, day(r.day))) : null,
     extra ? h('p', { class: 'way' }, 'Ask the shop why, or check the price somewhere else before you buy it again.') : null,
     up.length ? h('button', { class: 'plate white small', type: 'button', onclick: onCompare }, 'Compare prices') : null);
 }
