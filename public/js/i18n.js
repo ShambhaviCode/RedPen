@@ -50,7 +50,7 @@ async function refresh() {
       part.forEach((k, j) => { words[k] = lines[j]; });
       nodes.forEach(put);
     }
-    store.set(`redpen.ui2.${mine}`, JSON.stringify(Object.fromEntries(Object.entries(words).filter(([, line]) => line)))); // a missing line is asked for again next time
+    store.set(`redpen.ui3.${mine}`, JSON.stringify(Object.fromEntries(Object.entries(words).filter(([, line]) => line)))); // a missing line is asked for again next time
   } catch (err) { if (mine === lang) { missing.forEach((k) => { words[k] ??= null; }); toast(err.message, true); } }
 }
 
@@ -77,7 +77,7 @@ export function setLanguage(next) {
   lang = next;
   words = {};
   if (next !== 'en') {
-    try { words = JSON.parse(store.get(`redpen.ui2.${next}`)) || {}; } catch { /* start again */ }
+    try { words = JSON.parse(store.get(`redpen.ui3.${next}`)) || {}; } catch { /* start again */ }
   }
   document.documentElement.lang = next;
   document.body.classList.toggle('rtl', isRtl(next));

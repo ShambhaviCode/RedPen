@@ -1,7 +1,8 @@
 import { check, toAsk, taxOnTop } from './check.js';
-import { finding, inOrder, notChecked, tally } from './findings.js';
+import { finding, inOrder, notChecked, sinceBox, tally } from './findings.js';
+import { since } from './since.js';
 import { drawCard, confetti } from './card.js';
-import { SAMPLES, PASTED } from './samples.js';
+import { SAMPLES, PASTED, BEFORE } from './samples.js';
 import { mark, clear, stop } from './pen.js';
 import { rosette } from './rosette.js';
 import { mountPen } from './bigpen.js';
@@ -176,6 +177,11 @@ function recheck() {
 }
 
 // ---- Results --------------------------------------------------------------------------------
+/** What went up since the last bill. A made-up bill only stands beside a made-up one, and a person's own beside their own. */
+function lastTime() {
+  const earlier = now.sample === 'made-up' ? [{ id: 'before', at: 0, bill: BEFORE }] : now.sample ? [] : real(), at = spike.all().find((b) => b.id === now.id)?.at;
+  return sinceBox(since(now.bill, earlier, { id: now.id, at }), { money, onCompare: compareTwo });
+}
 async function result(mine, redo = false) {
   const found = redo ? now : check(now.bill, money);
   now.more = h('div', { class: 'row-buttons after-pay' });
@@ -183,6 +189,7 @@ async function result(mine, redo = false) {
   Object.assign(now, { flags: found.flags, itemsTotal: found.itemsTotal });
   if (!redo) keepInHistory();
   hush();
+  const then = lastTime();
   if (!found.flags.length) {
     clear($('paper'));
     now.ui = null;
@@ -190,7 +197,7 @@ async function result(mine, redo = false) {
     $('side').replaceChildren(
       stageSwitch(redo), versus, h('div', { class: 'stamp' }, 'All good'),
       h('h2', {}, 'The sums are right.'),
-      h('p', { class: 'extra' }, 'Every sum on it adds up, and no charge looks out of place.'), notChecked(now.bill),
+      h('p', { class: 'extra' }, 'Every sum on it adds up, and no charge looks out of place.'), then, notChecked(now.bill),
       ...[limitLine(now.id, now.bill)].filter(Boolean), verdict('clean'), crew, askBox(), ...(now.stage === 'paid' ? [bankBox(now.bill), theirReply()] : []), h('div', { class: 'done-wrap' }, doneBox()), now.more, smallPrint());
     paintVersus(versus);
     showVersus();
@@ -199,7 +206,7 @@ async function result(mine, redo = false) {
   }
   const ui = now.ui = { sum: h('div', { class: 'sum' }), head: h('h2'), extra: h('p', { class: 'extra' }), limit: h('div'), fx: h('p', { class: 'extra' }), list: h('ol', { class: 'flags' }), tally: h('div', { class: 'tally-lines' }), say: h('section', { class: 'say' }), done: h('div', { class: 'done-wrap' }), versus: h('div') };
   ui.verdict = verdict(now.stage === 'paid' ? 'found' : 'before');
-  $('side').replaceChildren(stageSwitch(redo), ui.versus, ui.sum, ui.head, ui.extra, ui.fx, ui.tally, ui.limit, ui.verdict, ui.list, notChecked(now.bill), crew, ...(now.stage === 'paid' ? [ui.say, askBox(), bankBox(now.bill), theirReply(), ui.done] : [ui.done, now.more, ui.say, askBox()]), smallPrint());
+  $('side').replaceChildren(stageSwitch(redo), ui.versus, ui.sum, ui.head, ui.extra, ui.fx, ui.tally, ui.limit, ui.verdict, ui.list, then, notChecked(now.bill), crew, ...(now.stage === 'paid' ? [ui.say, askBox(), bankBox(now.bill), theirReply(), ui.done] : [ui.done, now.more, ui.say, askBox()]), smallPrint());
   const line = limitLine(now.id, now.bill);
   if (line) ui.limit.append(line);
   drawFlags(ui.list);

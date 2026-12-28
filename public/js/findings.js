@@ -1,5 +1,5 @@
 // One finding on a bill, with everything needed to judge it: what was charged, what it should be, how sure that is, where to look and what to do.
-import { h } from './kit.js';
+import { h, locale } from './kit.js';
 import { GRADES, unchecked } from './check.js';
 
 const RANK = { sum: 0, question: 1, info: 2 };
@@ -27,3 +27,21 @@ export function finding(f, i, { words, code, dir, money, todo, controls, onmouse
 
 /** What the check did not cover. It is always shown, also when nothing was found. */
 export const notChecked = (bill) => h('details', { class: 'bank not-checked' }, h('summary', {}, 'What I couldn’t check'), h('ul', {}, ...unchecked(bill).map((x) => h('li', {}, x))));
+
+const day = (t) => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
+/** What changed since the last bill, from since.js. It is a fact to act on, never a mistake, so it stands apart from the findings. */
+export function sinceBox(r, { money, onCompare }) {
+  if (!r) return '';
+  const row = (name, side, text, shop) => h('li', {}, h('b', { 'data-raw': true }, name), h('span', { class: 'num', 'data-raw': true }, side), h('p', {}, text), shop ? h('p', {}, h('span', {}, 'Other shop:'), ' ', h('span', { 'data-raw': true }, shop)) : null);
+  const up = r.changed.filter((c) => c.diff > 0), down = r.changed.filter((c) => c.diff < 0), extra = up.length + r.fresh.length;
+  return h('section', { class: 'leaks since' }, h('h2', {}, 'Since your last bill'),
+    r.twin ? h('p', { class: 'limit-line near' }, 'You added this same bill before. If you paid it twice, ask for one of them back.') : null,
+    up.length ? h('p', {}, `The same things cost ${money(r.more)} more on this bill than last time.`) : null,
+    r.changed.length || r.fresh.length ? h('ul', {},
+      ...up.slice(0, 6).map((c) => row(c.name, `+${money(c.more)}`, `${money(c.was)} last time, ${money(c.now)} now.`, c.shop)),
+      ...r.fresh.slice(0, 4).map((c) => row(c.name, `+${money(c.amount)}`, 'This charge wasn’t on your last bill here.')),
+      ...down.slice(0, 3).map((c) => row(c.name, `−${money(-c.more)}`, `${money(c.was)} last time, ${money(c.now)} now.`, c.shop))) : null,
+    r.day && (r.changed.length || r.fresh.length) ? h('p', { class: 'fine' }, h('span', {}, 'Your last bill here:'), ' ', h('span', { 'data-raw': true }, day(r.day))) : null,
+    extra ? h('p', { class: 'way' }, 'Ask the shop why, or check the price somewhere else before you buy it again.') : null,
+    up.length ? h('button', { class: 'plate white small', type: 'button', onclick: onCompare }, 'Compare prices') : null);
+}
