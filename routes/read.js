@@ -3,6 +3,7 @@
 import { route, body, text } from '../lib/http.js';
 import { chat, decide, AppError } from '../lib/sarvam.js';
 import { parseJson, cleanBill } from '../lib/parse.js';
+import { double, tidy } from '../lib/double.js';
 import { scan } from '../public/js/scan.js';
 import { digits, readNumber, namesCurrency } from '../public/js/currency.js';
 
@@ -48,7 +49,7 @@ const CHARGES = {
   other: 'Any other extra charge',
 };
 
-const ask = async (home, request) => cleanBill(parseJson(await chat({ temperature: 0, maxTokens: 4000, ...request })), home);
+const ask = async (home, request) => tidy(cleanBill(parseJson(await chat({ temperature: 0, maxTokens: 4000, ...request })), home));
 
 /** Sarvam 105B reads pasted text. If it comes back with nothing, gemma4 has a second look. */
 async function readText(pasted, home) {
@@ -83,6 +84,7 @@ const PLACE = /\b(?:[Bb]ooking|[Rr]eservation|[Ss]tay|[Oo]rder|[Aa]ppointment|[P
 /** A name, count or total the model skipped is looked up in the text itself, in plain code. */
 function fill(bill, pasted) {
   if (!namesCurrency(pasted)) bill.unsure = true; // the page asks, whatever the model made of it
+  double(bill, pasted);
   countAsPrinted(bill, pasted);
   if (bill.shop !== 'Your bill' && bill.total !== null) return bill;
   const seen = scan(pasted, bill.country);
