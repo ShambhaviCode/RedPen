@@ -6,6 +6,7 @@ import { askAgent, PLANNER } from '../lib/agents.js';
 import { parseJson, cleanBill } from '../lib/parse.js';
 import { check, toAsk, taxOnTop } from '../public/js/check.js';
 import { leaks } from '../public/js/money.js';
+import { since } from '../public/js/since.js';
 import { money, roundTo, digits } from '../public/js/currency.js';
 import { cleanSubs, perYear } from '../public/js/subsmaths.js';
 
@@ -18,7 +19,16 @@ export function factsFrom(rawBills, rawSubs) {
   for (const { bill, saved } of bills) {
     if (saved > 0) continue;
     const { flags } = check(bill, (n) => money(n, bill.currency)), sum = roundTo(toAsk(flags) + taxOnTop(flags), digits(bill.currency)), open = flags.filter((f) => f.amount > 0);
-    if (sum > 0) facts.push({ size: sum, currency: bill.currency, text: `${bill.shop} bill: it has ${money(sum, bill.currency)} that is worth asking them to take off or pay back. What is wrong: ${open.map((f) => f.title).join('. ')}.`, do: `Ask ${bill.shop} for ${money(sum, bill.currency)} back.`, why: `${open.map((f) => f.title).join('. ')}.` });
+    if (sum > 0) facts.push({ size: sum, currency: bill.currency, text: `${bill.shop} bill: it has ${money(sum, bill.currency)} in all that is worth asking back, made up of these points: ${open.map((f) => f.title).join('. ')}.`, do: `Ask ${bill.shop} for ${money(sum, bill.currency)} back.`, why: `${open.map((f) => f.title).join('. ')}.` });
+  }
+  // What went up at a shop, from the newest bill there that has an older one to stand beside.
+  const kept = bills.map((b, id) => ({ ...b, id: `${id}` })).sort((a, b) => b.at - a.at), told = new Set();
+  for (const b of kept) {
+    const up = since(b.bill, kept, { id: b.id, at: b.at }), cash = (n) => money(n, b.bill.currency);
+    if (!(up?.more > 0) || told.has(b.bill.shop)) continue;
+    told.add(b.bill.shop);
+    const dearer = up.changed.filter((c) => c.diff > 0).slice(0, 3).map((c) => `${c.name} was ${cash(c.was)} and is ${cash(c.now)} now`).join('. ');
+    facts.push({ size: up.more, currency: b.bill.currency, text: `${b.bill.shop} prices: the same things cost ${cash(up.more)} more than last time. ${dearer}. A way to save: check the price at another shop first.`, do: `Compare prices before you shop at ${b.bill.shop} again.`, why: `The same things cost ${cash(up.more)} more than last time.` });
   }
   for (const l of leaks(bills).filter((x) => x.times > 1).slice(0, 6)) facts.push({ size: l.yearly || l.sum, currency: l.currency, text: `${l.name}: paid ${l.times} times, ${money(l.sum, l.currency)} so far.${l.yearly ? ` At this pace it is ${money(l.yearly, l.currency)} a year.` : ''} A way to stop it: ${l.tip}`, do: l.tip, why: `${l.name} has cost ${money(l.sum, l.currency)} so far.` });
   const list = Array.isArray(rawSubs) ? rawSubs : [];
