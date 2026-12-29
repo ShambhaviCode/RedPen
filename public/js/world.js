@@ -25,6 +25,8 @@ const SPELT = Object.fromEntries([
 export const languageName = (code) => SPELT[code]?.english || code;
 export const ownName = (code) => SPELT[code]?.own || code;
 export const isRtl = (code) => ['ar', 'ur', 'he', 'fa', 'ps', 'ku', 'sd', 'ks', 'dv'].includes(code);
+/** Many laptops in India are set to US English, so the clock is asked first: India's time zone belongs to India alone. */
+export const homeCountry = (tag, zone) => (/^Asia\/(?:Kolkata|Calcutta)$/.test(zone || '') ? 'IN' : new Intl.Locale(tag || 'en').maximize().region);
 /** The language most people speak in a country, if the app has it. */
 export function usualLanguage(country) {
   try {

@@ -1,10 +1,10 @@
 // Country and language, searchable, switchable at any moment and independent of each other.
 import { $, h, env, store } from './kit.js';
-import { ALL_COUNTRIES, countryName, currencyOf, LANGUAGES, languageName, ownName, usualLanguage } from './world.js';
+import { ALL_COUNTRIES, countryName, currencyOf, homeCountry, LANGUAGES, languageName, ownName, usualLanguage } from './world.js';
 
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export function firstPlace() {
-  const tag = navigator.language || 'en', region = new Intl.Locale(tag).maximize().region;
+  const tag = navigator.language || 'en', region = homeCountry(tag, Intl.DateTimeFormat().resolvedOptions().timeZone);
   const country = store.get('redpen.country') || region, lang = store.get('redpen.lang') || tag.split('-')[0];
   env.country = ALL_COUNTRIES.includes(country) ? country : 'IN';
   env.lang = LANGUAGES.includes(lang) ? lang : 'en';
