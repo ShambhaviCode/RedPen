@@ -92,9 +92,12 @@ export function summary(bills, now = Date.now()) {
 
 /** A one-time password is sent before a payment, so nothing has been taken yet. "Never share your OTP" at the end of a real debit message is not one. */
 const ONE_TIME = /\b(?:otp|one[- ]time (?:password|code))\b[^.\n]{0,24}?(?:\bis\b|:)\s*\d{4,8}\b|(?<![\d.,])\d{4,8} is (?:your |the )?(?:\w+ )?(?:otp|one[- ]time (?:password|code))\b/i;
-/** Reads the amount taken from a bank or UPI message, in any currency. Balances, limits and one-time passwords are ignored. */
-export function parseDebit(text, home = 'INR') {
-  if (ONE_TIME.test(text)) return null;
+/** A payment that failed, or one that is still to come, has not taken anything either. */
+const NOT_TAKEN = /\b(?:payment|txn|transaction|transfer|upi|purchase|mandate|autopay)\b.{0,80}\b(?:failed|declined|unsuccessful|rejected|not (?:been )?(?:processed|completed|successful))\b|\b(?:will|shall|to) be (?:auto[- ]?)?(?:debited|charged|deducted)\b|\bis due (?:on|by)\b/i;
+/** Reads the amount taken from a bank or UPI message, in any currency. Balances, limits, one-time passwords and payments that did not happen are ignored. */
+export function parseDebit(message, home = 'INR') {
+  if (ONE_TIME.test(message)) return null;
+  const text = String(message).split(/(?<=[.!\n])\s+(?=\p{Lu})/u).filter((s) => !NOT_TAKEN.test(s)).join(' ');
   const found = [];
   for (const { amount, currency, at, end } of amounts(text, home)) {
     const before = text.slice(Math.max(0, at - 34), at).toLowerCase(), after = text.slice(at, end + 45).toLowerCase();
