@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spent, against, waiting, summary, parseDebit, asCsv, leaks, compare } from '../public/js/money.js';
 import { ibanOk, payload, methodFor, METHODS } from '../public/js/pay.js';
-import { ALL_COUNTRIES, currencyOf, LANGUAGES, usualLanguage, languageName, ownName, countryName } from '../public/js/world.js';
+import { ALL_COUNTRIES, currencyOf, homeCountry, LANGUAGES, usualLanguage, languageName, ownName, countryName } from '../public/js/world.js';
 import { SAMPLES } from '../public/js/samples.js';
 
 const now = Date.UTC(2026, 11, 25, 12);
@@ -39,6 +39,10 @@ test('bank messages from several countries', () => {
   assert.equal(parseDebit('Your OTP is 445566'), null);
   for (const t of ['OTP is 123456 for txn of INR 999 at TIFFIN ROCKET', '445566 is your OTP for a payment of Rs 1,071.15', 'One-time password: 445566 for purchase of £9.99']) assert.equal(parseDebit(t), null, t);
   assert.equal(amount('Rs 500 debited from A/c XX1234 on 24-12-26. Never share your OTP with anyone'), 500);
+  for (const t of ['Payment of Rs 500 failed. No amount debited', 'UPI txn of Rs 250 to tiffin@bank declined', 'Your autopay of Rs 199 will be debited on 30-12-26', 'EMI of Rs 4,500 is due on 05-01-27']) assert.equal(parseDebit(t), null, t);
+  assert.deepEqual([['en-US', 'Asia/Calcutta'], ['en-GB', 'Asia/Kolkata'], ['hi', 'Asia/Kolkata'], ['en-US', 'America/New_York'], ['de-DE', 'Europe/Berlin'], ['en-IN'], []].map(([tag, zone]) => homeCountry(tag, zone)), ['IN', 'IN', 'IN', 'US', 'DE', 'IN', 'US']);
+  assert.equal(amount('Rs 500 debited from A/c XX1234. If the transaction failed, Rs 500 will be refunded in 3 days'), 500);
+  assert.equal(amount('Rs.649.00 debited from A/c XX1234 on 28-12-26. Avl Bal Rs.10,234.50. Your next payment of Rs 649 will be debited on 28-01-27'), 649);
 });
 test('payment codes', () => {
   assert.equal(payload('upi', { to: 'asha@okbank', name: 'Asha & Co', amount: 312.08, currency: 'INR', note: 'Tiffin Rocket' }), 'upi://pay?pa=asha@okbank&pn=Asha%20Co&am=312.08&cu=INR&tn=Tiffin%20Rocket');
